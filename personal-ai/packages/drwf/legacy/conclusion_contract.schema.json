@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://internal/schemas/conclusion_contract.json",
+  "title": "Conclusion Contract",
+  "description": "Hop dong dau ra cua vong Header <-> Consultant debate. Day la nguon su that duy nhat ma Module split va Worker preflight phai bam theo. Khong worker nao duoc phep suy dien ngoai noi dung trong day.",
+  "type": "object",
+  "required": [
+    "conclusion_id",
+    "created_at",
+    "debate_rounds_used",
+    "goal",
+    "requirements",
+    "non_goals",
+    "constraints",
+    "chosen_approach",
+    "rejected_alternatives",
+    "acceptance_criteria",
+    "module_boundaries",
+    "security_and_performance",
+    "open_questions",
+    "decision_log",
+    "status"
+  ],
+  "properties": {
+    "conclusion_id": { "type": "string" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "debate_rounds_used": { "type": "integer", "minimum": 0, "maximum": 3 },
+
+    "goal": {
+      "type": "string",
+      "description": "Muc tieu tong the, 1-3 cau, khong duoc mo ho"
+    },
+
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "text", "source"],
+        "properties": {
+          "id": { "type": "string" },
+          "text": { "type": "string" },
+          "source": {
+            "type": "string",
+            "enum": ["user_input", "header_inference", "consultant_addition"]
+          }
+        }
+      }
+    },
+
+    "non_goals": { "type": "array", "items": { "type": "string" } },
+    "constraints": { "type": "array", "items": { "type": "string" } },
+
+    "chosen_approach": {
+      "type": "object",
+      "required": ["summary", "rationale"],
+      "properties": {
+        "summary": { "type": "string" },
+        "rationale": { "type": "string" }
+      }
+    },
+
+    "rejected_alternatives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["summary", "reason_rejected"],
+        "properties": {
+          "summary": { "type": "string" },
+          "reason_rejected": { "type": "string" }
+        }
+      }
+    },
+
+    "acceptance_criteria": {
+      "type": "array",
+      "description": "Moi requirement bat buoc phai co it nhat 1 acceptance criterion tuong ung",
+      "items": {
+        "type": "object",
+        "required": ["requirement_id", "criterion", "test_type"],
+        "properties": {
+          "requirement_id": { "type": "string" },
+          "criterion": { "type": "string" },
+          "test_type": { "type": "string", "enum": ["automated", "manual", "review"] }
+        }
+      }
+    },
+
+    "module_boundaries": {
+      "type": "array",
+      "description": "Header + Consultant cung xac dinh ban do module nay. Worker chi duoc chia nho ben trong module cua chinh minh.",
+      "items": { "$ref": "#/$defs/module" }
+    },
+
+    "security_and_performance": { "type": "array", "items": { "type": "string" } },
+
+    "open_questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["question", "routed_to", "resolved"],
+        "properties": {
+          "question": { "type": "string" },
+          "routed_to": { "type": "string", "enum": ["user", "header", "consultant"] },
+          "resolved": { "type": "boolean" }
+        }
+      }
+    },
+
+    "decision_log": {
+      "type": "array",
+      "description": "Nhat ky phan bien - giu lai ca cac y kien bi bac bo, se can khi checking phat hien loi",
+      "items": {
+        "type": "object",
+        "required": ["round", "actor", "outcome"],
+        "properties": {
+          "round": { "type": "integer" },
+          "actor": { "type": "string", "enum": ["header", "consultant"] },
+          "objection": { "type": "string" },
+          "response": { "type": "string" },
+          "outcome": { "type": "string", "enum": ["revised", "defended", "escalated"] }
+        }
+      }
+    },
+
+    "status": {
+      "type": "string",
+      "enum": ["approved", "escalated_to_user", "rejected"]
+    }
+  },
+
+  "$defs": {
+    "module": {
+      "type": "object",
+      "required": ["module_id", "name", "responsibilities", "interfaces", "depends_on"],
+      "properties": {
+        "module_id": { "type": "string" },
+        "name": { "type": "string" },
+        "owner_worker": { "type": ["string", "null"] },
+        "responsibilities": { "type": "array", "items": { "type": "string" } },
+        "interfaces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "contract"],
+            "properties": {
+              "name": { "type": "string" },
+              "contract": { "type": "string" }
+            }
+          }
+        },
+        "depends_on": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

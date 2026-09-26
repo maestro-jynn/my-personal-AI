@@ -1,0 +1,4 @@
+interface:
+  display_name: "Check Delivery"
+  short_description: "Verify delivery against the conclusion"
+  default_prompt: "Use $check-delivery to check this implementation."

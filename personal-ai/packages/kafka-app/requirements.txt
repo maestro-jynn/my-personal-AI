@@ -1,0 +1,13 @@
+# Dependencies thuc su can thiet de chay Kafka (da duoc pip install --dry-run xac minh).
+# Ghi chu: rvc-python KHONG the cai qua pip tren may sach (no pin faiss-cpu==1.7.3 da bi go khoi PyPI).
+# RVC duoc nap tu RVC_Portable runtime (xem core/tts.py) -> khong can khai bao o day.
+langchain-core>=0.3,<0.4
+langchain-ollama>=0.2,<0.3
+python-dotenv>=1.0,<2.0
+piper-tts>=1.3,<2.0
+sounddevice>=0.4,<1.0
+numpy>=1.24,<3.0
+scipy>=1.10,<2.0
+rich>=13.0,<16.0
+# STT (core/stt.py) - da duoc import that, can cai de co chuc nang nghe
+faster-whisper>=1.0,<2.0

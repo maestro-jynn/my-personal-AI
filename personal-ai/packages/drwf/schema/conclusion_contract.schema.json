@@ -1,0 +1,389 @@
+{
+  "$defs": {
+    "AcceptanceCriterion": {
+      "properties": {
+        "requirement_id": {
+          "minLength": 1,
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "criterion": {
+          "minLength": 3,
+          "title": "Criterion",
+          "type": "string"
+        },
+        "test_type": {
+          "enum": [
+            "automated",
+            "manual",
+            "review"
+          ],
+          "title": "Test Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "requirement_id",
+        "criterion",
+        "test_type"
+      ],
+      "title": "AcceptanceCriterion",
+      "type": "object"
+    },
+    "ChosenApproach": {
+      "properties": {
+        "summary": {
+          "minLength": 3,
+          "title": "Summary",
+          "type": "string"
+        },
+        "rationale": {
+          "minLength": 3,
+          "title": "Rationale",
+          "type": "string"
+        }
+      },
+      "required": [
+        "summary",
+        "rationale"
+      ],
+      "title": "ChosenApproach",
+      "type": "object"
+    },
+    "DecisionLogEntry": {
+      "properties": {
+        "round": {
+          "minimum": 1,
+          "title": "Round",
+          "type": "integer"
+        },
+        "actor": {
+          "enum": [
+            "header",
+            "consultant"
+          ],
+          "title": "Actor",
+          "type": "string"
+        },
+        "objection": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Objection"
+        },
+        "response": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Response"
+        },
+        "outcome": {
+          "enum": [
+            "revised",
+            "defended",
+            "escalated"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        }
+      },
+      "required": [
+        "round",
+        "actor",
+        "outcome"
+      ],
+      "title": "DecisionLogEntry",
+      "type": "object"
+    },
+    "Interface": {
+      "properties": {
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "contract": {
+          "minLength": 3,
+          "title": "Contract",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "contract"
+      ],
+      "title": "Interface",
+      "type": "object"
+    },
+    "Module": {
+      "properties": {
+        "module_id": {
+          "minLength": 1,
+          "title": "Module Id",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "owner_worker": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Owner Worker"
+        },
+        "responsibilities": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Responsibilities",
+          "type": "array"
+        },
+        "interfaces": {
+          "items": {
+            "$ref": "#/$defs/Interface"
+          },
+          "title": "Interfaces",
+          "type": "array"
+        },
+        "depends_on": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Depends On",
+          "type": "array"
+        }
+      },
+      "required": [
+        "module_id",
+        "name",
+        "responsibilities"
+      ],
+      "title": "Module",
+      "type": "object"
+    },
+    "OpenQuestion": {
+      "properties": {
+        "question": {
+          "minLength": 3,
+          "title": "Question",
+          "type": "string"
+        },
+        "routed_to": {
+          "enum": [
+            "user",
+            "header",
+            "consultant"
+          ],
+          "title": "Routed To",
+          "type": "string"
+        },
+        "resolved": {
+          "title": "Resolved",
+          "type": "boolean"
+        },
+        "answer": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Answer"
+        }
+      },
+      "required": [
+        "question",
+        "routed_to",
+        "resolved"
+      ],
+      "title": "OpenQuestion",
+      "type": "object"
+    },
+    "RejectedAlternative": {
+      "properties": {
+        "summary": {
+          "minLength": 3,
+          "title": "Summary",
+          "type": "string"
+        },
+        "reason_rejected": {
+          "minLength": 3,
+          "title": "Reason Rejected",
+          "type": "string"
+        }
+      },
+      "required": [
+        "summary",
+        "reason_rejected"
+      ],
+      "title": "RejectedAlternative",
+      "type": "object"
+    },
+    "Requirement": {
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "minLength": 3,
+          "title": "Text",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "user_input",
+            "header_inference",
+            "consultant_addition"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "source"
+      ],
+      "title": "Requirement",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "conclusion_id": {
+      "title": "Conclusion Id",
+      "type": "string"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    },
+    "debate_rounds_used": {
+      "maximum": 3,
+      "minimum": 0,
+      "title": "Debate Rounds Used",
+      "type": "integer"
+    },
+    "goal": {
+      "minLength": 10,
+      "title": "Goal",
+      "type": "string"
+    },
+    "requirements": {
+      "items": {
+        "$ref": "#/$defs/Requirement"
+      },
+      "minItems": 1,
+      "title": "Requirements",
+      "type": "array"
+    },
+    "non_goals": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Non Goals",
+      "type": "array"
+    },
+    "constraints": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Constraints",
+      "type": "array"
+    },
+    "chosen_approach": {
+      "$ref": "#/$defs/ChosenApproach"
+    },
+    "rejected_alternatives": {
+      "items": {
+        "$ref": "#/$defs/RejectedAlternative"
+      },
+      "title": "Rejected Alternatives",
+      "type": "array"
+    },
+    "acceptance_criteria": {
+      "items": {
+        "$ref": "#/$defs/AcceptanceCriterion"
+      },
+      "minItems": 1,
+      "title": "Acceptance Criteria",
+      "type": "array"
+    },
+    "module_boundaries": {
+      "items": {
+        "$ref": "#/$defs/Module"
+      },
+      "minItems": 1,
+      "title": "Module Boundaries",
+      "type": "array"
+    },
+    "security_and_performance": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Security And Performance",
+      "type": "array"
+    },
+    "open_questions": {
+      "items": {
+        "$ref": "#/$defs/OpenQuestion"
+      },
+      "title": "Open Questions",
+      "type": "array"
+    },
+    "decision_log": {
+      "items": {
+        "$ref": "#/$defs/DecisionLogEntry"
+      },
+      "title": "Decision Log",
+      "type": "array"
+    },
+    "status": {
+      "enum": [
+        "approved",
+        "escalated_to_user",
+        "rejected"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "conclusion_id",
+    "created_at",
+    "debate_rounds_used",
+    "goal",
+    "requirements",
+    "chosen_approach",
+    "acceptance_criteria",
+    "module_boundaries",
+    "status"
+  ],
+  "title": "Conclusion",
+  "type": "object"
+}

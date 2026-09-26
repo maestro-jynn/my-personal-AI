@@ -1,0 +1,4 @@
+interface:
+  display_name: "Implement Ticket"
+  short_description: "Execute one task with TDD"
+  default_prompt: "Use $implement-ticket to implement this approved task."

@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Env & secrets
+.env
+
+# Models & data
+models/rvc/**
+models/tts/**
+data/**
+logs
+
+# Temp audio
+temp_in.wav
+temp_out.wav
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

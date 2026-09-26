@@ -1,0 +1,17 @@
+# Dependencies cho ROADMAP sau nay - chua duoc dung boi code hien tai.
+# Tai chung khi thuc su can, de tranh lam nang moi truong + xung dot version.
+# (da duoc pip install --dry-run xac minh la resolve sach ke ca khi cai kem requirements.txt)
+
+# --- Audio thay the (hien tai dung sounddevice, chua can pyaudio) ---
+pyaudio>=0.2,<1.0
+
+# --- Memory dai han (Chroma) ---
+chromadb>=0.5,<2.0
+
+# --- API server / tooling ---
+fastapi>=0.110,<1.0
+uvicorn>=0.29,<2.0
+
+# --- LangGraph (orchestrator da buoc) ---
+langgraph>=0.2,<1.0
+langchain-community>=0.3,<1.0

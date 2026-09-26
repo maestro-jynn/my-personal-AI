@@ -1,0 +1,12 @@
+# Chot line-ending: LF cho moi file text, tranh diff on khi lam viec
+# tren nhieu may Windows/Linux (cung nhu khi chay gen_schemas).
+* text=auto eol=lf
+
+# Binary khong bao gio chuyen doi
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.zip binary
+*.pyc binary

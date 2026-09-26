@@ -1,0 +1,4 @@
+interface:
+  display_name: "Clarify Intent"
+  short_description: "Confirm ambiguous requirements"
+  default_prompt: "Use $clarify-intent to clarify this request."

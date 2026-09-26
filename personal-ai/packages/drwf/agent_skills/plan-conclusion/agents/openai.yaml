@@ -1,0 +1,4 @@
+interface:
+  display_name: "Plan Conclusion"
+  short_description: "Create a reviewable implementation plan"
+  default_prompt: "Use $plan-conclusion to plan this confirmed request."

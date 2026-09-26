@@ -1,0 +1,103 @@
+# Task thực thi — giai đoạn code trên máy chính (Personal AI: Kafka + DRWF)
+
+Ngày: 2026-09-26. Khung thiết kế đã xong (xem các file trong `docs/`). File này là
+danh sách task CÓ THỨ TỰ để thực thi khi lên máy chính. Làm tuần tự; mỗi task có
+tiêu chí "xong" (Definition of Done). Ràng buộc phần cứng: RTX 3050 4GB VRAM → dựa
+cloud cho model mạnh (xem `HARDWARE_PLAN.md`).
+
+Trạng thái: [ ] chưa làm · [~] đang làm · [x] xong
+
+---
+
+## Nhóm 0 — Nền (làm trước tiên)
+
+- [ ] **T0.1 — Dựng môi trường trên máy chính.** Copy `personal-ai/` sang máy chính,
+  chạy `scripts/setup.ps1`, điền `.env`, `ollama pull qwen2.5:3b`, chạy `doctor.py`
+  đến khi xanh. *DoD:* `python packages/kafka-app/Main.py` chạy được; `pytest` trong
+  `packages/drwf` pass.
+- [ ] **T0.2 — Cân nhắc nâng RAM** (thêm 1 thanh, slot còn trống → 24–32GB). *DoD:*
+  quyết định có nâng hay không, ghi vào HARDWARE_PLAN.
+
+## Nhóm 1 — Đóng lỗ hổng test_evidence (P0 verification)
+
+- [ ] **T1.1 — Viết `test_runner` thật.** Hàm `test_runner(artifact)->{'total','passed',
+  'failed'}` chạy pytest THẬT trên code Worker sinh ra (subprocess/sandbox). Cắm vào
+  `verify_test_evidence` (seam đã có). *DoD:* runner chạy pytest thật, trả số liệu thật.
+- [ ] **T1.2 — Nối vào pipeline.** `run_pipeline(..., test_runner=my_runner)`. *DoD:*
+  smoke test đã có (no-runner=blocked, verified-pass=merge, verified-fail=blocked) vẫn
+  đúng với runner THẬT, không phải giả.
+
+## Nhóm 2 — LiteLLM (Phase 1 — quan trọng vì VRAM 4GB)
+
+- [ ] **T2.1 — Dựng LiteLLM proxy** một endpoint OpenAI-compatible; khai model_list:
+  local Ollama (qwen 3b) + cloud (Gemini free / OpenAI). *DoD:* gọi 1 base_url ra được
+  cả local lẫn cloud.
+- [ ] **T2.2 — Per-role routing.** Clarifier→model rẻ, Header/Consultant→mạnh,
+  Worker→coder, Checker→KHÁC Worker. *DoD:* mỗi role đọc provider riêng.
+- [ ] **T2.3 — Fallback Ollama khi mất mạng/hết quota.** *DoD:* rút mạng → pipeline vẫn
+  chạy bằng local (giảm chất lượng, không chết).
+- [ ] **T2.4 — Trỏ `agent_adapter` của DRWF về LiteLLM**, bỏ code routing tự viết.
+  *DoD:* DRWF chỉ còn 1 base_url; test cũ vẫn xanh.
+
+## Nhóm 3 — Verification Layer v0.1 (Vertical Slice)
+
+Theo `SPEC_verification-layer.md`. CHỈ làm phần v0.1, KHÔNG hidden/mutation/property.
+
+- [ ] **T3.1 — Data contracts pydantic:** RequirementProvenance, AcceptanceCriterion
+  (có `verifies`), VerificationContract (có `unresolved_constraints`, `risk`),
+  VerificationEvidence (có `code_fingerprint`). *DoD:* parse + validator + test schema.
+- [ ] **T3.2 — Contract Gate (risk-scaled).** Kiểm completeness/ambiguity/testability;
+  Inv 8: mơ hồ → `UNRESOLVED_CONSTRAINT`, KHÔNG tự giải. LOW auto-freeze, HIGH/CRITICAL
+  cần human confirm. *DoD:* "fast" → NOT_TESTABLE; task LOW không bị bắt viết AC formal.
+- [ ] **T3.3 — code_fingerprint + stale check.** *DoD:* evidence của code cũ không dùng
+  merge được code mới (STALE_EVIDENCE → verify lại).
+- [ ] **T3.4 — Merge gate mới + Traceability Matrix.** "all required AC verified" thay
+  "all tests pass". *DoD:* thiếu evidence 1 required AC → BLOCKED_UNVERIFIED_REQUIREMENT
+  dù pytest 100% pass.
+
+## Nhóm 4 — Kafka: phần NGHE (STT) trước phần NÓI
+
+- [ ] **T4.1 — Đổi STT sang PhoWhisper** (bản tiếng Việt), giữ engine faster-whisper.
+  *DoD:* nhận diện tiếng Việt tốt hơn rõ rệt so với whisper `small` gốc.
+- [ ] **T4.2 — initial_prompt = hội thoại gần + hotwords** (thuật ngữ hay dùng).
+  *DoD:* giảm nghe nhầm danh từ riêng.
+- [ ] **T4.3 — VAD + tắt condition_on_previous_text** (chống ảo giác/lặp). *DoD:* hết
+  hiện tượng tự sinh câu rác.
+
+## Nhóm 5 — Intent Router + module hóa (chống loãng context)
+
+- [ ] **T5.1 — Router tường minh trước.** Khớp từ khóa / phân loại rõ + fallback HỎI LẠI
+  khi confidence thấp (kiểu Alexa; xem #17). *DoD:* câu mơ hồ → Kafka hỏi lại, không
+  đoán bừa.
+- [ ] **T5.2 — Module registry.** Mỗi module (tarot, chứng khoán...) khai "tôi xử lý câu
+  loại nào" + nạp theo yêu cầu (lazy). *DoD:* chỉ module liên quan vào context.
+
+## Nhóm 6 — Voice real-time (nâng trải nghiệm, sau khi nghe/nói ổn)
+
+- [ ] **T6.1 — Chuyển pipeline voice từ tuần tự sang streaming** (nghe/nghĩ/nói chồng
+  lấn, cho phép ngắt lời). Tham khảo kimjammer/Neuro, proj-airi (xem #16). *DoD:* độ trễ
+  cảm nhận giảm rõ; ngắt lời được.
+- [ ] **T6.2 — (sau) Nâng TTS** Piper → VibeVoice/Orpheus nếu cần giọng tốt hơn (#4).
+
+## Nhóm 7 — Memory (Phase 2) — nền cho các ý tưởng tác vụ
+
+- [ ] **T7.1 — Gắn mem0** làm lớp nhớ "học theo ngày". *DoD:* Kafka nhớ được dữ liệu
+  người dùng qua các phiên, đổi model không mất trí nhớ.
+
+---
+
+## Thứ tự khuyến nghị & lý do
+```
+T0 (nền) → T1 (đóng lỗ hổng verified) → T2 (LiteLLM: bắt buộc vì VRAM 4GB)
+→ T3 (verification v0.1) → T4 (nghe) → T5 (router/module) → T6 (voice real-time)
+→ T7 (memory) → USE IT → observed failure dẫn đường v0.2
+```
+Reliability trước optimization. Làm đủ dùng, không expand quá phần cứng. Các tầng nâng
+cao (hidden tests/mutation/property, node phân tán v2, parallel module) chỉ mở khi có
+failure thật hoặc có phần cứng — KHÔNG xây trước.
+
+## Backlog DRWF gốc (xen vào khi thuận tiện, không chặn đường chính)
+- depends_on / topo-sort + song song (mở khi có node thứ 2 — v2).
+- Checker per-module + ép provider khác Worker (khớp T2.2).
+- Debate "defend" một vòng đối chất.
+- Vặt: _extract_json fence, _OpenAIClient responses API, LOG_DIR cấu hình, import vòng.

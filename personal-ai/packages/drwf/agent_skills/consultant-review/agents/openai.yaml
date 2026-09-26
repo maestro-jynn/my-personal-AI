@@ -1,0 +1,4 @@
+interface:
+  display_name: "Consultant Review"
+  short_description: "Challenge a plan before implementation"
+  default_prompt: "Use $consultant-review to review this proposal."

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://internal/schemas/worker_preflight.json",
+  "title": "Worker Preflight",
+  "description": "Worker bat buoc phai tra ve object nay TRUOC khi duoc phep viet code. Cau hoi phai duoc phan loai de orchestrator dinh tuyen dung noi.",
+  "type": "object",
+  "required": [
+    "task_id",
+    "module_id",
+    "understanding",
+    "dependencies",
+    "technical_decisions",
+    "questions",
+    "confidence",
+    "ready"
+  ],
+  "properties": {
+    "task_id": { "type": "string" },
+    "module_id": { "type": "string" },
+
+    "understanding": {
+      "type": "string",
+      "description": "Worker tu dien giai lai module minh phai lam, bang loi cua chinh no - dung de phat hien lech nghia som"
+    },
+
+    "dependencies": { "type": "array", "items": { "type": "string" } },
+
+    "technical_decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["decision", "rationale"],
+        "properties": {
+          "decision": { "type": "string" },
+          "rationale": { "type": "string" }
+        }
+      }
+    },
+
+    "questions": {
+      "type": "array",
+      "description": "Moi cau hoi phai gan category de dinh tuyen dung nguoi tra loi",
+      "items": {
+        "type": "object",
+        "required": ["question", "category"],
+        "properties": {
+          "question": { "type": "string" },
+          "category": {
+            "type": "string",
+            "enum": [
+              "local_implementation",
+              "cross_module_interface",
+              "requirement_ambiguity",
+              "security_or_destructive_risk"
+            ]
+          }
+        }
+      }
+    },
+
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "ready": {
+      "type": "boolean",
+      "description": "false neu con cau hoi thuoc category khac local_implementation chua duoc tra loi"
+    }
+  }
+}

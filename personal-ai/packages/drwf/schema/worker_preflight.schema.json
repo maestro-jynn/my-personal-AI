@@ -1,0 +1,111 @@
+{
+  "$defs": {
+    "PreflightQuestion": {
+      "properties": {
+        "question": {
+          "minLength": 3,
+          "title": "Question",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "local_implementation",
+            "cross_module_interface",
+            "requirement_ambiguity",
+            "security_or_destructive_risk"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "answered": {
+          "default": false,
+          "title": "Answered",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "question",
+        "category"
+      ],
+      "title": "PreflightQuestion",
+      "type": "object"
+    },
+    "TechnicalDecision": {
+      "properties": {
+        "decision": {
+          "minLength": 1,
+          "title": "Decision",
+          "type": "string"
+        },
+        "rationale": {
+          "minLength": 1,
+          "title": "Rationale",
+          "type": "string"
+        }
+      },
+      "required": [
+        "decision",
+        "rationale"
+      ],
+      "title": "TechnicalDecision",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "task_id": {
+      "minLength": 1,
+      "title": "Task Id",
+      "type": "string"
+    },
+    "module_id": {
+      "minLength": 1,
+      "title": "Module Id",
+      "type": "string"
+    },
+    "understanding": {
+      "minLength": 10,
+      "title": "Understanding",
+      "type": "string"
+    },
+    "dependencies": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Dependencies",
+      "type": "array"
+    },
+    "technical_decisions": {
+      "items": {
+        "$ref": "#/$defs/TechnicalDecision"
+      },
+      "title": "Technical Decisions",
+      "type": "array"
+    },
+    "questions": {
+      "items": {
+        "$ref": "#/$defs/PreflightQuestion"
+      },
+      "title": "Questions",
+      "type": "array"
+    },
+    "confidence": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "ready": {
+      "title": "Ready",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "task_id",
+    "module_id",
+    "understanding",
+    "confidence",
+    "ready"
+  ],
+  "title": "WorkerPreflight",
+  "type": "object"
+}
