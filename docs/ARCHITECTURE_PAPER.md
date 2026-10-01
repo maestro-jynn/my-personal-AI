@@ -4,9 +4,9 @@
 
 > Tài liệu này tổng hợp toàn bộ phân tích và quyết định của dự án. Các tài liệu
 > con: `DEVELOPMENT_LIFECYCLE.md`, `LOCAL_AI_OPTIMIZATION.md`, `SKILL_INVENTORY.md`,
-> `IDEA_BACKLOG.md`, `SPEC_verification-layer.md`, và `CORE_REVIEW.md`. Lưu ý:
-> `CORE_REVIEW.md` KHÔNG nằm cạnh paper này — nó ở trong bản DRWF tại
-> `personal-ai/packages/drwf/docs/CORE_REVIEW.md`.
+> `IDEA_BACKLOG.md`, `SPEC_verification-layer.md`, `architecture/MODEL_PROVIDER_STRATEGY.md`,
+> và `CORE_REVIEW.md`. Lưu ý: `CORE_REVIEW.md` KHÔNG nằm cạnh paper này — nó ở trong
+> bản DRWF tại `personal-ai/packages/drwf/docs/CORE_REVIEW.md`.
 
 ---
 
@@ -17,62 +17,133 @@ Dự án ghép hai hệ thống sẵn có thành một *personal AI operating la
 faster-whisper, TTS Piper) — và **DRWF** (Deterministic multi-agent Workflow) —
 orchestrator đa-agent với contract pydantic và các gate quyết định deterministic.
 Luận điểm trung tâm: hai project không thay thế nhau mà là **hai tầng** — Kafka là
-*gương mặt/giọng nói*, DRWF là *engine ra quyết định có kỷ luật*. Bao quanh là ba
-lớp tái sử dụng (memory, tool, model-routing) cho phép hệ thống "học dữ liệu người
-dùng theo thời gian" **mà không cần train model**. Nguyên tắc nền: *deterministic
-control quanh LLM* — LLM không bao giờ tự quyết định kết quả.
+*gương mặt/giọng nói + AI identity*, DRWF là *engine ra quyết định có kỷ luật*.
+
+Bao quanh Kafka là ba lớp năng lực làm hệ thống tiến gần kiểu Jarvis/Friday/Neuro mà
+không cần tiếp tục pretrain một foundation model riêng:
+
+- **Continuity:** nhớ người dùng, lịch sử, sở thích, trạng thái và việc đang dở.
+- **Perception:** lấy context từ thế giới ngoài qua module/API/service.
+- **Agency:** dùng tool/executor/scheduler để làm việc thật.
+
+Các lớp này cho phép Kafka trở thành một AI cá nhân có tính liên tục, nhận biết môi
+trường và hành động được, trong khi model phía dưới vẫn là thành phần thay thế được.
+Nguyên tắc nền: *deterministic control quanh LLM* — LLM không bao giờ tự quyết định
+kết quả quan trọng.
 
 ---
 
 ## 1. Bối cảnh & Vấn đề
 
-Một trợ lý AI cá nhân cần bốn năng lực: giao tiếp, nhớ dữ liệu riêng, làm việc
-thật (thao tác app/data), và suy nghĩ có kỷ luật cho task khó. Không project đơn
-lẻ nào có đủ. Kafka mạnh giao tiếp; DRWF mạnh kỷ luật; nhớ và thao tác là khoảng
-trống chung.
+Một trợ lý AI cá nhân cần nhiều hơn một model hội thoại. Nó phải giao tiếp tốt, nhớ
+dữ liệu riêng, nhận được context ngoài model, làm việc thật và có cơ chế xử lý task khó
+một cách có kỷ luật. Không project đơn lẻ nào có đủ. Kafka mạnh giao tiếp/persona;
+DRWF mạnh kỷ luật; context và action được mở rộng bằng capability/module bên ngoài.
 
 **Ba hiểu lầm đã loại bỏ:**
 
 | Hiểu lầm | Thực tế |
 |---|---|
-| Train model local để nó "nhớ dữ liệu của tôi" | Nhớ = RAG/memory; fine-tune chỉ cho *hành vi*, không cho *kiến thức* |
-| Kafka vs DRWF là hai lựa chọn thay thế | Hai TẦNG: persona trên, engine dưới |
-| Chồng Crew + DRWF là xong | Lồng orchestrator trong orchestrator → không rõ ai có quyền, khó debug |
+| Train model local để nó "nhớ dữ liệu của tôi" | Nhớ = RAG/memory/state; fine-tune chỉ cho *hành vi*, không cho *kiến thức* |
+| Kafka vs DRWF là hai lựa chọn thay thế | Hai TẦNG: identity/interface trên, engine kỷ luật dưới |
+| Mọi capability phải nằm trong Kafka core | Traffic/camera/law/events/tools là module/service; Kafka chỉ lấy context hoặc gọi chúng |
 
 ---
 
 ## 2. Kiến trúc tổng thể
 
-### 2.1 Layer view (mermaid)
+### 2.1 Conceptual architecture — Continuity / Perception / Agency
 
 ```mermaid
 flowchart TD
-    U[Bạn: voice/text] --> K[KAFKA<br/>Persona + STT + TTS]
-    K --> M[MEMORY / mem0<br/>nhớ theo ngày]
-    M --> R{INTENT ROUTING}
-    R -- task đơn giản --> T[MCP tools]
-    R -- task khó --> D[DRWF orchestrator]
-    D --> T
-    D --> L[LiteLLM router]
-    T --> L
-    L --> O[Ollama local]
-    L --> C[Cloud API]
-    O -. fallback .-> L
+    U[Bạn: voice/text/commands] --> K[KAFKA<br/>Identity + Persona + STT/TTS + Reasoning]
+    K --> CA[Context Assembly]
+
+    CA --> PC[Personal Context<br/>CONTINUITY]
+    CA --> WC[World Context<br/>PERCEPTION]
+    CA --> AL[Action Layer<br/>AGENCY]
+
+    PC --> P1[Memory / preferences / history / goals / state]
+    WC --> W1[Traffic / events / law / markets / camera / web / sensors]
+    AL --> A1[MCP / tools / scheduler / executors / control APIs]
+
+    CA --> R{Intent Router}
+    R -- simple capability --> MOD[Tool / Module]
+    R -- complex / high-risk task --> D[DRWF]
+
+    MOD --> P[Provider Interface]
+    D --> P
+
+    P --> LCL[Direct Local Adapter]
+    LCL --> O[Ollama local]
+    P --> LIT[LiteLLM Adapter<br/>optional gateway]
+    LIT --> CC[Command Code Provider API]
+    LIT --> C[OpenAI / Anthropic / Gemini / future]
 ```
 
-### 2.2 Vai trò từng mảnh (một câu)
+Ba trụ có ý nghĩa cụ thể:
+
+- **Continuity = "Kafka nhớ tôi và những gì đã xảy ra".** Bao gồm memory, preference,
+  history, current goals, pending work và persistent state giữa các phiên.
+- **Perception = "Kafka biết hiện tại đang có gì xảy ra".** Dữ liệu đến từ module/API/
+  sensor chứ không phải model weights: traffic, event, calendar context, camera, web,
+  news, law, markets, system state...
+- **Agency = "Kafka có thể làm gì đó".** Dùng tool/MCP/executor/scheduler để tạo action,
+  automation và phản ứng theo event thay vì chỉ trả lời text.
+
+### 2.2 Ranh giới Kafka core và capability
+
+Kafka core **không** chứa toàn bộ logic nghiệp vụ của mọi domain.
+
+```text
+Kafka core
+= identity + persona + reasoning + context assembly + routing
+
+Capability / external context
+= traffic / camera / event / law / investment / calendar / GitHub / ...
+```
+
+Ví dụ câu "Kafka biết đường X đang cấm" thực tế là:
+
+```text
+Traffic/Event source
+    ↓
+normalize + verify
+    ↓
+World Context
+    ↓
+Context Assembly
+    ↓
+Kafka diễn giải / quyết định cần gọi capability nào
+```
+
+Điều này giữ Kafka nhỏ, thay thế được module và tránh biến lõi thành monolith.
+
+### 2.3 Bất biến local-first của model layer
+
+**Bất biến local-first:** `Direct Local Adapter -> Ollama` độc lập hoàn toàn với
+LiteLLM. LiteLLM là enhancement, không phải dependency. Nếu LiteLLM chết hoặc mất
+mạng, Kafka vẫn phải inference được bằng local adapter.
+
+### 2.4 Vai trò từng mảnh
 
 - **Model (Qwen/…)** = bộ não thuê — thay được.
-- **Kafka** = giọng của bạn (persona + STT + TTS).
-- **Memory** = trí nhớ của bạn — tài sản thật, độc lập model.
-- **MCP** = bàn tay (Calendar/Gmail/GitHub/file).
+- **Kafka** = AI identity + interface + reasoning layer.
+- **Personal Context** = continuity: trí nhớ/trạng thái lâu dài của người dùng.
+- **World Context** = perception: dữ liệu thế giới được lấy từ capability/module ngoài.
+- **Action Layer** = agency: tool/executor/scheduler/control surface.
+- **MCP** = một phần của bàn tay (Calendar/Gmail/GitHub/file...).
 - **DRWF** = kỷ luật tư duy cho task cần độ tin cậy cao.
-- **LiteLLM** = tầng chọn não + fallback.
+- **Provider Interface** = biên ổn định giữa Kafka/DRWF và hạ tầng model.
+- **Direct Local Adapter** = baseline runtime độc lập, gọi Ollama trực tiếp.
+- **LiteLLM** = gateway tùy chọn cho multi-provider/routing/fallback/telemetry.
+- **Command Code** = development tool / coding executor / optional runtime provider;
+  ba vai trò này tách biệt và không thay Kafka orchestrator.
 - **Steering/Spec** = luật sống & cách tiến hóa hệ thống.
 
-Điểm cốt lõi: hệ thống "thuộc về bạn" nằm ở ba lớp memory + persona + tools bao
-quanh model, KHÔNG ở việc sở hữu một model train riêng. Model là động cơ thay
-được; ba lớp kia là chiếc xe.
+Điểm cốt lõi: identity của Kafka không nằm riêng trong model weights. Nó hình thành từ
+**persona + continuity + perception + agency + action history + deterministic rules**.
+Vì vậy có thể đổi model nền mà không làm mất toàn bộ "Kafka".
 
 ---
 
@@ -101,10 +172,11 @@ flowchart TD
 
 ### 3.2 Hai level tách biệt
 
-```
+```text
 BUILD-TIME  (phát triển source DRWF):  Spec → Steering → Implement → Test → gen_schemas → verify
 RUNTIME     (DRWF chạy task):          Clarifier → Header⇄Consultant → Worker → Checker → merge/block
 ```
+
 Kiro Spec quản lý *việc phát triển* DRWF; nó KHÔNG phải runtime của DRWF.
 
 ### 3.3 Bất biến (Steering)
@@ -132,7 +204,7 @@ merge tự tính; worker không tự duyệt; gate enforce ngay khi parse; debat
 | 1 | test_evidence do LLM tự khai, gate merge tin số bịa | Cao | ✅ Đã vá (source verified/self_reported + seam verify_test_evidence) |
 | 2 | Modules chạy tuần tự, bỏ qua depends_on | Vừa | Chưa |
 | 3 | Checker gộp artifact, chưa per-module / khác provider | Vừa | Chưa |
-| 4 | Một provider cho mọi role | Thấp | Sẽ giải bằng LiteLLM |
+| 4 | Một provider cho mọi role | Thấp | Sẽ giải qua Provider Interface + LiteLLM optional |
 | 5 | Debate "defend" là ngõ cụt (escalate ngay) | Vừa | Chưa |
 
 Còn lại của #1 trên máy chính: viết `test_runner` thật (pytest sandbox) + cập nhật
@@ -147,68 +219,84 @@ thiểu, (c) đã thử trên máy phụ.
 
 | Phase | Nội dung |
 |---|---|
-| 0 | Chuẩn hóa DRWF + `.kiro/steering/` + gộp monorepo (đổi `vscode/`→`kafka-app/`) |
-| 1 | Thay routing tự viết bằng LiteLLM (per-role + fallback Ollama) |
-| 2 | mem0 làm memory "học theo ngày" |
-| 3 | MCP tools + intent routing (Kafka làm được việc thật) |
-| 4 | Automation (cron/webhook) — **scheduler TỰ XÂY, sản phẩm KHÔNG phụ thuộc KiroCrew** (Kiro chỉ là công cụ phát triển); KHÔNG lồng orchestrator trong orchestrator |
-| 5 | (Tùy chọn, muộn) LoRA voice mỏng cho giọng Kafka — không bao giờ cho facts |
+| 0 | Chuẩn hóa DRWF + `.kiro/steering/` + gộp monorepo |
+| 1 | Provider Interface → Direct Local Adapter/Ollama → test độc lập → LiteLLM Adapter + external providers |
+| 2 | Memory/state để xây **Continuity** |
+| 3 | MCP tools + intent routing + module registry để mở **Perception + Agency** |
+| 4 | Scheduler/event-driven automation để tăng **Agency chủ động** |
+| 5 | (Tùy chọn, muộn) LoRA persona mỏng cho hành vi/giọng Kafka — không bao giờ cho facts |
 
 ---
 
 ## 6. Nguyên tắc kỹ thuật
 
-### 6.1 Tool lại, đừng viết lại
+### 6.1 Tool lại, đừng viết lại — nhưng giữ local độc lập
 
-| Nhu cầu | Dùng sẵn | Thay việc tự viết |
+| Nhu cầu | Dùng sẵn | Nguyên tắc |
 |---|---|---|
-| Routing đa provider + fallback | LiteLLM | client + retry + fallback trong agent_adapter |
-| Memory học theo ngày | mem0 (bolt-on) | tự viết RAG / train model |
-| Calendar/Gmail/GitHub/file | MCP servers có sẵn | tự code OAuth + gọi API |
-| Vector store | Chroma / Qdrant | tự quản index/embedding |
-| STT + TTS | faster-whisper + Piper (đã dùng) | — đã đúng |
+| Baseline inference local | Ollama direct adapter | không đi qua LiteLLM |
+| Routing đa provider + fallback | LiteLLM Adapter | optional enhancement, không single point of failure |
+| Coding executor / provider phụ | Command Code | tách executor khỏi provider; không orchestration cấp cao |
+| Continuity / memory | mem0 + state store | không tự train facts |
+| World Context | domain module/API/service | context ngoài model, verify theo nguồn |
+| Calendar/Gmail/GitHub/file | MCP servers có sẵn | không tự code OAuth nếu không cần |
+| Vector store | Chroma / Qdrant | không tự quản index/embedding nếu không cần |
+| STT + TTS | faster-whisper + Piper | interface layer, thay được |
 
-Chỉ tự viết phần độc nhất: **lõi kỷ luật của DRWF** (contracts + gates + debate +
-checker độc lập).
+Chỉ tự viết phần độc nhất: **lõi kỷ luật của DRWF**, Kafka context/routing abstraction,
+và các module thật sự mang giá trị cá nhân riêng.
 
 ### 6.2 Tối ưu Local AI (thứ tự ROI)
 
-1. **Quantization** — Q4_K_M điểm ngọt (~75% nhỏ hơn, ~3.3% mất chất lượng); GGUF
-   mặc định; Unsloth Dynamic 2.0 tốt hơn quant đều tay. **Kernel > format** (AWQ sai
-   kernel 68 tok/s, đúng Marlin 741 tok/s).
-2. **Serving engine** — nhét toàn bộ model vào VRAM (`--n-gpu-layers` full); vLLM cho
-   batching; MLX cho Apple Silicon.
-3. **Ollama tuning** — `OLLAMA_KV_CACHE_TYPE=q8_0`, `OLLAMA_KEEP_ALIVE`,
-   `OLLAMA_NUM_PARALLEL` (khớp Kafka).
-4. **KV cache / prefix caching** — persona Kafka không tính lại mỗi lượt.
-5. **Speculative decoding** — nhanh 20-50% (tối ưu muộn).
+1. **Quantization** — ưu tiên model vừa phần cứng.
+2. **Serving engine** — giảm overhead, tận dụng VRAM hợp lý.
+3. **Ollama tuning** — keep alive, KV cache, parallel phù hợp.
+4. **KV cache / prefix caching** — persona/context tĩnh không tính lại mỗi lượt.
+5. **Speculative decoding** — tối ưu muộn.
 6. **Per-role routing + RAG chọn lọc + structured output** — giảm token & chi phí.
 
 **Nguyên tắc: đo baseline trước, tối ưu sau.** DRWF `DecisionLogger` làm nền đo.
-(Chi tiết + link: `LOCAL_AI_OPTIMIZATION.md`.)
 
 ---
 
-## 7. Tài nguyên & Ý tưởng (kho tham khảo)
+## 7. Budget & provider decision
 
-Các repo người dùng lưu để tham khảo/học (chi tiết: `IDEA_BACKLOG.md`):
-UI/UX ([impeccable](https://github.com/pbakaus/impeccable),
-[morphicons](https://github.com/guillermolg00/morphicons)), học tự xây
-([build-your-own-x](https://github.com/codecrafters-io/build-your-own-x)), voice/TTS
-([VibeVoice](https://github.com/microsoft/VibeVoice)), video
-([video-use](https://github.com/browser-use/video-use)), cùng headroom / VLX-Seek /
-strix / ponytail (chờ phân loại).
+Nguồn chân lý: `architecture/MODEL_PROVIDER_STRATEGY.md`.
 
-Skill đã có (chi tiết: `SKILL_INVENTORY.md`): bộ built-in Anthropic/Claude, và bộ
-[mattpocock/skills](https://github.com/mattpocock/skills) import tại
-`skills/imported/codex/`.
+Fixed monthly stack đã chốt:
+- ChatGPT Plus / Codex: **$20** — development tooling.
+- Command Code GOAT: **$10** — coding executor + optional Provider API.
+- LiteLLM OSS: **$0 license** — optional gateway.
+- Ollama/local: **$0 API fee** — baseline runtime.
+- **Tổng cố định: $30/tháng.**
+
+Chưa mua PAYG. Chỉ thêm khi usage thật cho thấy cần burst capacity / chạm rolling cap.
+Không dùng nhiều account Go $1 để cộng promotional credit.
 
 ---
 
-## 8. Kết luận
+## 8. Capability model & backlog direction
 
-Dự án biến hai project cá nhân thành một hệ thống personal AI có kiến trúc rõ ràng:
-Kafka là gương mặt, DRWF là bộ óc có kỷ luật, ba lớp memory/tool/routing là những
-gì làm hệ thống "thuộc về bạn". Chiến lược thực thi: tái dùng tối đa thư viện chín
-muồi, chỉ tự xây phần độc nhất (kỷ luật DRWF), làm tuần tự theo 6 phase, và giữ
-Ollama local như một lựa chọn có chủ đích cho quyền riêng tư và khả năng offline.
+Capability được chia theo ba nhóm khái niệm:
+
+- **Continuity / Personal Context:** memory, preference, history, goals, persona state.
+- **Perception / World Context:** traffic + road-event intelligence, personalized event
+  discovery, camera monitoring, law, market/investment context, web/news/sensors.
+- **Agency / Action Layer:** MCP tools, calendar/email/file actions, Control App,
+  scheduler/automation, coding executor và các control APIs.
+
+Các capability đi theo Function Factory/module lifecycle, không được nhồi trực tiếp vào
+Kafka core. Chi tiết backlog nằm trong `IDEA_BACKLOG.md`.
+
+---
+
+## 9. Kết luận
+
+Dự án không còn được định nghĩa đơn thuần là "một model phủ lên dữ liệu cá nhân".
+Kiến trúc đích là một **personal AI operating layer** nơi Kafka giữ identity/interface,
+DRWF giữ kỷ luật quyết định, và ba trụ **Continuity + Perception + Agency** làm hệ thống
+có cảm giác liên tục, nhận biết môi trường và hành động được.
+
+Model vẫn là bộ não thuê thay thế được. Thứ làm Kafka trở thành "Kafka" nằm ở persona,
+memory/state, world context, action history, tools và các invariant deterministic của
+hệ thống — không nằm duy nhất trong weights của một model.

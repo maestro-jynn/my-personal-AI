@@ -2,8 +2,9 @@
 
 Ngày: 2026-09-26. Khung thiết kế đã xong (xem các file trong `docs/`). File này là
 danh sách task CÓ THỨ TỰ để thực thi khi lên máy chính. Làm tuần tự; mỗi task có
-tiêu chí "xong" (Definition of Done). Ràng buộc phần cứng: RTX 3050 4GB VRAM → dựa
-cloud cho model mạnh (xem `HARDWARE_PLAN.md`).
+tiêu chí "xong" (Definition of Done). Ràng buộc phần cứng: RTX 3050 4GB VRAM → dùng
+local làm baseline và cloud/provider ngoài như enhancement (xem `HARDWARE_PLAN.md` và
+`architecture/MODEL_PROVIDER_STRATEGY.md`).
 
 Trạng thái: [ ] chưa làm · [~] đang làm · [x] xong
 
@@ -27,17 +28,41 @@ Trạng thái: [ ] chưa làm · [~] đang làm · [x] xong
   smoke test đã có (no-runner=blocked, verified-pass=merge, verified-fail=blocked) vẫn
   đúng với runner THẬT, không phải giả.
 
-## Nhóm 2 — LiteLLM (Phase 1 — quan trọng vì VRAM 4GB)
+## Nhóm 2 — Provider Interface + Direct Local Adapter + LiteLLM (Phase 1)
 
-- [ ] **T2.1 — Dựng LiteLLM proxy** một endpoint OpenAI-compatible; khai model_list:
-  local Ollama (qwen 3b) + cloud (Gemini free / OpenAI). *DoD:* gọi 1 base_url ra được
-  cả local lẫn cloud.
-- [ ] **T2.2 — Per-role routing.** Clarifier→model rẻ, Header/Consultant→mạnh,
-  Worker→coder, Checker→KHÁC Worker. *DoD:* mỗi role đọc provider riêng.
-- [ ] **T2.3 — Fallback Ollama khi mất mạng/hết quota.** *DoD:* rút mạng → pipeline vẫn
-  chạy bằng local (giảm chất lượng, không chết).
-- [ ] **T2.4 — Trỏ `agent_adapter` của DRWF về LiteLLM**, bỏ code routing tự viết.
-  *DoD:* DRWF chỉ còn 1 base_url; test cũ vẫn xanh.
+Nguồn chân lý: `architecture/MODEL_PROVIDER_STRATEGY.md`.
+
+**Bất biến:** Ollama local phải chạy độc lập với LiteLLM. KHÔNG triển khai kiến trúc
+`Kafka → LiteLLM → Ollama` như đường duy nhất.
+
+- [ ] **T2.1 — Định nghĩa Provider Interface nội bộ.** Chuẩn hóa request/response,
+  availability/error và capability tối thiểu để Kafka/DRWF không phụ thuộc SDK của
+  từng provider. *DoD:* Kafka Core gọi qua interface, chưa cần biết Ollama/LiteLLM.
+- [ ] **T2.2 — Direct Local Adapter → Ollama.** Implement adapter gọi Ollama trực tiếp
+  (qwen local) mà không qua LiteLLM. *DoD:* inference local chạy end-to-end khi máy
+  không có LiteLLM process và không có mạng.
+- [ ] **T2.3 — Test bất biến local-first.** Tắt/không chạy LiteLLM rồi chạy smoke/integration
+  test qua Direct Local Adapter. *DoD:* `Given LiteLLM unavailable → Kafka vẫn inference
+  được qua Ollama direct`; test này phải nằm trong suite để chống regression.
+- [ ] **T2.4 — Dựng LiteLLM Adapter/proxy** như gateway TÙY CHỌN cho external providers
+  (Command Code Provider API / OpenAI / Anthropic / Gemini / provider tương lai).
+  *DoD:* Kafka/DRWF có thể chọn LiteLLM Adapter qua cùng Provider Interface; bỏ LiteLLM
+  không làm mất đường local.
+- [ ] **T2.5 — Per-role routing qua LiteLLM Adapter.** Clarifier→model rẻ,
+  Header/Consultant→mạnh, Worker→coder, Checker→khác Worker khi có provider phù hợp.
+  *DoD:* role policy chọn provider/model ngoài Kafka Core; multi-model là enhancement,
+  không phải dependency của verification.
+- [ ] **T2.6 — Failure/fallback policy.** LiteLLM/provider ngoài lỗi hoặc hết quota thì
+  policy có thể chuyển sang Direct Local Adapter nếu task cho phép. *DoD:* mất mạng / tắt
+  LiteLLM → pipeline không chết chỉ vì gateway; lỗi được log rõ, không silent reroute làm
+  thay đổi contract/merge decision.
+- [ ] **T2.7 — Command Code integration tách vai trò.** Ghi rõ và implement riêng khi cần:
+  (A) CLI = development tool, (B) coding executor = thực thi job repo, (C) Provider API =
+  optional inference provider sau LiteLLM Adapter. *DoD:* không có code nào coi Command
+  Code là top-level orchestrator của Kafka.
+- [ ] **T2.8 — Usage/budget telemetry.** Theo dõi usage của provider ngoài, đặc biệt
+  Command Code GOAT; fixed budget hiện tại = ChatGPT Plus/Codex $20 + GOAT $10 +
+  LiteLLM OSS $0 = $30/tháng. *DoD:* có số liệu credit/cap thực tế trước khi cân nhắc PAYG.
 
 ## Nhóm 3 — Verification Layer v0.1 (Vertical Slice)
 
@@ -88,16 +113,20 @@ Theo `SPEC_verification-layer.md`. CHỈ làm phần v0.1, KHÔNG hidden/mutatio
 
 ## Thứ tự khuyến nghị & lý do
 ```
-T0 (nền) → T1 (đóng lỗ hổng verified) → T2 (LiteLLM: bắt buộc vì VRAM 4GB)
+T0 (nền) → T1 (đóng lỗ hổng verified)
+→ T2.1 Provider Interface → T2.2 Direct Local Adapter → T2.3 test local-first
+→ T2.4 LiteLLM Adapter → T2.5–T2.8 provider/routing/telemetry
 → T3 (verification v0.1) → T4 (nghe) → T5 (router/module) → T6 (voice real-time)
 → T7 (memory) → USE IT → observed failure dẫn đường v0.2
 ```
-Reliability trước optimization. Làm đủ dùng, không expand quá phần cứng. Các tầng nâng
-cao (hidden tests/mutation/property, node phân tán v2, parallel module) chỉ mở khi có
-failure thật hoặc có phần cứng — KHÔNG xây trước.
+Reliability trước optimization. **Direct local trước gateway ngoài** để local-first là
+behavior có test, không chỉ là documentation. Các tầng nâng cao
+(hidden tests/mutation/property, node phân tán v2, parallel module) chỉ mở khi có failure
+thật hoặc có phần cứng — KHÔNG xây trước.
 
 ## Backlog DRWF gốc (xen vào khi thuận tiện, không chặn đường chính)
 - depends_on / topo-sort + song song (mở khi có node thứ 2 — v2).
-- Checker per-module + ép provider khác Worker (khớp T2.2).
+- Checker per-module + ép provider khác Worker khi provider diversity sẵn có; không biến
+  cross-model thành dependency verification.
 - Debate "defend" một vòng đối chất.
 - Vặt: _extract_json fence, _OpenAIClient responses API, LOG_DIR cấu hình, import vòng.

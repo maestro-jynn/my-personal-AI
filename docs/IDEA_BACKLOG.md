@@ -375,3 +375,107 @@ thể — điểm tới hạn là "đủ để bắt tay làm", và đã đủ. 
   "cơ hội" phát hiện ra không kiểm chứng được.
 - **Ngày thêm:** 2026-10-01
 - **Trạng thái:** chưa bắt đầu
+
+## 24. [APPROVED] Multi-provider / LiteLLM integration
+
+- **Mô tả:** Chuẩn hóa model/provider theo kiến trúc local-first: `Provider Interface`
+  có hai adapter độc lập — `Direct Local Adapter -> Ollama` và `LiteLLM Adapter` cho
+  external providers. LiteLLM/multi-provider là enhancement, KHÔNG phải dependency.
+- **Source of truth:** `docs/architecture/MODEL_PROVIDER_STRATEGY.md`.
+- **Command Code:** CLI development tool, specialized coding executor, và optional
+  runtime Provider API là ba vai trò khác nhau; không trao top-level orchestration cho
+  Command Code.
+- **Budget đã chốt:** ChatGPT Plus/Codex $20 + Command Code GOAT $10 + LiteLLM OSS $0
+  = **$30/tháng cố định**. Chưa mua PAYG; chỉ thêm theo usage/rolling-cap thực tế.
+- **Phase:** Phase 1. Thứ tự bắt buộc: Provider Interface → Direct Local Adapter → test
+  LiteLLM-off → LiteLLM Adapter → external provider/routing/telemetry.
+- **Ngày thêm:** 2026-10-01
+- **Trạng thái:** APPROVED
+
+## 25. Hệ thống giám sát nhà — kết nối toàn bộ camera
+
+- **Mục tiêu:** Kết nối toàn bộ camera thuộc nhà/người dùng sở hữu vào một lớp giám sát
+  thống nhất để Kafka có thể xem trạng thái, nhận sự kiện và trả lời các câu hỏi như
+  "camera cửa chính có gì bất thường?" hoặc "từ 22:00 đến giờ có chuyển động không?".
+- **Phạm vi ban đầu:** đọc luồng camera / snapshot, camera registry, trạng thái online,
+  motion/event detection, timeline sự kiện, cảnh báo và truy vấn lại đoạn liên quan.
+  Không cần cho LLM xem video 24/7; detector/rule nhẹ lọc sự kiện trước, chỉ gửi frame/
+  clip liên quan sang vision model khi thật sự cần.
+- **Kiến trúc đề xuất:** `Camera adapters (RTSP/ONVIF/vendor API) -> local camera hub/NVR
+  -> event bus -> Kafka module`. Kafka là lớp hội thoại/orchestration; việc ingest,
+  recording, retention và camera health nằm ở service giám sát riêng, không nhồi vào lõi.
+- **Local-first / privacy:** ưu tiên xử lý và lưu footage trong LAN/NAS/PC tại nhà. Video
+  thô không tự động gửi cloud. Nếu dùng vision model cloud phải là đường optional,
+  policy-controlled và chỉ gửi dữ liệu tối thiểu cần thiết.
+- **An ninh bắt buộc:** camera đặt trên VLAN/subnet riêng nếu có thể; không public RTSP/
+  ONVIF/NVR ra Internet; credential lưu trong secret store, không ghi plaintext vào repo;
+  remote access đi qua VPN/Tailscale/WireGuard hoặc control plane có auth mạnh.
+- **Ranh giới riêng tư:** mục tiêu là giám sát tài sản/không gian của chính người dùng.
+  Không bật nhận diện khuôn mặt/định danh người mặc định; các tính năng nhận diện cá nhân,
+  nếu sau này cần, phải là module opt-in riêng với retention/audit/consent rõ ràng.
+- **Khớp kiến trúc:** module ngoại vi trong Function Factory (#18), dùng Error Tracing
+  (#20) cho camera offline/stream fail và có thể hiển thị qua Control App (#21).
+- **Lộ trình:** P0 camera registry + live/snapshot -> P1 motion/event + notification ->
+  P2 local vision event classification -> P3 natural-language search/timeline summary.
+- **Ngày thêm:** 2026-10-01
+- **Trạng thái:** chưa bắt đầu
+
+## 26. Traffic & Road Event Intelligence — giao thông + sự kiện ảnh hưởng tuyến đường
+
+- **Mục tiêu:** Kafka hiểu tình trạng di chuyển thực tế chứ không chỉ ETA/tắc đường: biết
+  trên các cung đường thường đi có sự kiện nào có thể làm thay đổi giao thông như lễ hội,
+  concert, cosplay event, hội chợ, thi đấu, cấm/đóng đường, sửa chữa, công trình, tai nạn,
+  tụ tập đông người hoặc thay đổi tổ chức giao thông.
+- **Dữ liệu giao thông:** traffic/map API cho congestion, ETA, incident, road closure,
+  route alternatives và historical travel time. Kafka theo dõi một số route/profile quen
+  thuộc thay vì quét toàn thành phố liên tục.
+- **Event intelligence layer:** thu thập thông tin công khai từ website cơ quan/đơn vị tổ
+  chức, báo chí, trang sự kiện, Facebook/public social posts và các mạng xã hội khác khi
+  điều khoản/API cho phép. Không dựa duy nhất vào social vì post có thể sai/cũ; mỗi event
+  cần lưu `source`, thời gian đăng, thời gian diễn ra, địa điểm, confidence và trạng thái
+  xác minh.
+- **Data fusion:** chuẩn hóa mọi nguồn thành `RoadEvent {type, title, location/geo,
+  start_time, end_time, affected_roads, source, confidence}` rồi spatial-match với route
+  hiện tại. Ví dụ event cách route 100 m nhưng dự kiến 20.000 người vẫn có thể tăng
+  traffic dù không cấm đúng con đường đó.
+- **Nguồn authority ưu tiên:** thông báo chính thức về cấm đường/xây dựng/điều tiết giao
+  thông > dữ liệu traffic provider > báo chí/ban tổ chức > social/public community post.
+  Social là early signal/discovery; không tự coi một bài post là sự thật đã xác minh.
+- **Use case:** "Mai đi làm tuyến thường dùng có gì đáng chú ý?" → Kafka trả congestion +
+  roadwork/closure + event lân cận + tác động dự kiến + route thay thế/thời điểm xuất phát.
+- **Automation:** scheduler có thể chạy trước giờ đi thường lệ hoặc trước calendar event;
+  chỉ báo khi có thay đổi có ý nghĩa, tránh spam.
+- **Khớp kiến trúc:** module trong Function Factory (#18), tận dụng scheduler Phase 4,
+  memory để lưu route quen thuộc và Error Tracing (#20) cho nguồn/API fail.
+- **Lộ trình:** P0 traffic/ETA + route profile -> P1 official road closure/roadwork ->
+  P2 event/social discovery + geocoding -> P3 data fusion/confidence + proactive alerts.
+- **Ngày thêm:** 2026-10-01
+- **Trạng thái:** chưa bắt đầu
+
+## 27. Personalized Event Recommendation — khám phá sự kiện theo sở thích cá nhân
+
+- **Mục tiêu:** một module discovery riêng dùng sở thích và lịch sử phản hồi của người
+  dùng để tìm các sự kiện đáng quan tâm như cosplay/anime, hội chợ PC/phần cứng, gaming,
+  công nghệ/AI, concert, triển lãm hoặc các nhóm sở thích khác — không gộp logic này vào
+  traffic module.
+- **Nguồn:** event platform, website venue/organizer, fanpage/public Facebook event,
+  cộng đồng/public social posts, website hội chợ/convention và nguồn web công khai khác.
+  Ưu tiên API/feed/search hợp lệ; scraping/login automation chỉ dùng khi phù hợp ToS và
+  không biến tài khoản cá nhân thành dependency bắt buộc.
+- **Interest profile:** lấy từ memory theo các tín hiệu minh bạch: chủ đề user tự khai,
+  sự kiện đã lưu/đi, `interested/not interested`, khoảng cách chấp nhận, ngân sách, thời
+  gian rảnh. Không suy diễn các thuộc tính nhạy cảm không cần thiết.
+- **Recommendation:** xếp hạng theo mức khớp sở thích + thời gian + khoảng cách + độ mới
+  + chất lượng/độ tin cậy nguồn. Luôn giải thích được lý do: "đề xuất vì bạn quan tâm PC
+  hardware và event này ở Hà Nội cuối tuần" thay vì score hộp đen.
+- **Liên kết #26:** event được #27 phát hiện có thể cấp dữ liệu sang #26 nếu nó nằm gần
+  route và có khả năng ảnh hưởng giao thông; ngược lại #26 cung cấp travel time/closure
+  để #27 nói luôn "đi sự kiện này mất ~35 phút, tuyến X đang cấm".
+- **Calendar integration:** khi user chọn `save/interested`, Kafka có thể đưa vào calendar
+  hoặc nhắc trước; hành động ghi lịch vẫn cần theo policy xác nhận của tool/calendar.
+- **Feedback loop:** mỗi recommendation cho phép `quan tâm / bỏ qua / không thích loại
+  này`; update profile bằng memory, không fine-tune model chỉ để học sở thích.
+- **Lộ trình:** P0 manual interest tags + event search -> P1 recommendation/ranking ->
+  P2 feedback learning + calendar -> P3 proactive weekly digest + traffic-aware planning.
+- **Ngày thêm:** 2026-10-01
+- **Trạng thái:** chưa bắt đầu
