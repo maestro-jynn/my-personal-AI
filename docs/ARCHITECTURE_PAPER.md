@@ -4,9 +4,9 @@
 
 > Tài liệu này tổng hợp toàn bộ phân tích và quyết định của dự án. Các tài liệu
 > con: `DEVELOPMENT_LIFECYCLE.md`, `LOCAL_AI_OPTIMIZATION.md`, `SKILL_INVENTORY.md`,
-> `IDEA_BACKLOG.md`, `SPEC_verification-layer.md`, và `CORE_REVIEW.md`. Lưu ý:
-> `CORE_REVIEW.md` KHÔNG nằm cạnh paper này — nó ở trong bản DRWF tại
-> `personal-ai/packages/drwf/docs/CORE_REVIEW.md`.
+> `IDEA_BACKLOG.md`, `SPEC_verification-layer.md`, `architecture/MODEL_PROVIDER_STRATEGY.md`,
+> và `CORE_REVIEW.md`. Lưu ý: `CORE_REVIEW.md` KHÔNG nằm cạnh paper này — nó ở trong
+> bản DRWF tại `personal-ai/packages/drwf/docs/CORE_REVIEW.md`.
 
 ---
 
@@ -18,9 +18,9 @@ faster-whisper, TTS Piper) — và **DRWF** (Deterministic multi-agent Workflow)
 orchestrator đa-agent với contract pydantic và các gate quyết định deterministic.
 Luận điểm trung tâm: hai project không thay thế nhau mà là **hai tầng** — Kafka là
 *gương mặt/giọng nói*, DRWF là *engine ra quyết định có kỷ luật*. Bao quanh là ba
-lớp tái sử dụng (memory, tool, model-routing) cho phép hệ thống "học dữ liệu người
-dùng theo thời gian" **mà không cần train model**. Nguyên tắc nền: *deterministic
-control quanh LLM* — LLM không bao giờ tự quyết định kết quả.
+lớp tái sử dụng (memory, tool, model access/routing) cho phép hệ thống "học dữ liệu
+người dùng theo thời gian" **mà không cần train model**. Nguyên tắc nền:
+*deterministic control quanh LLM* — LLM không bao giờ tự quyết định kết quả.
 
 ---
 
@@ -52,13 +52,18 @@ flowchart TD
     M --> R{INTENT ROUTING}
     R -- task đơn giản --> T[MCP tools]
     R -- task khó --> D[DRWF orchestrator]
-    D --> T
-    D --> L[LiteLLM router]
-    T --> L
-    L --> O[Ollama local]
-    L --> C[Cloud API]
-    O -. fallback .-> L
+    D --> P[Provider Interface]
+    T --> P
+    P --> LCL[Direct Local Adapter]
+    LCL --> O[Ollama local]
+    P --> LIT[LiteLLM Adapter<br/>optional gateway]
+    LIT --> CC[Command Code Provider API]
+    LIT --> C[OpenAI / Anthropic / Gemini / future]
 ```
+
+**Bất biến local-first:** `Direct Local Adapter -> Ollama` độc lập hoàn toàn với
+LiteLLM. LiteLLM là enhancement, không phải dependency. Nếu LiteLLM chết hoặc mất
+mạng, Kafka vẫn phải inference được bằng local adapter.
 
 ### 2.2 Vai trò từng mảnh (một câu)
 
@@ -67,12 +72,15 @@ flowchart TD
 - **Memory** = trí nhớ của bạn — tài sản thật, độc lập model.
 - **MCP** = bàn tay (Calendar/Gmail/GitHub/file).
 - **DRWF** = kỷ luật tư duy cho task cần độ tin cậy cao.
-- **LiteLLM** = tầng chọn não + fallback.
+- **Provider Interface** = biên ổn định giữa Kafka/DRWF và hạ tầng model.
+- **Direct Local Adapter** = baseline runtime độc lập, gọi Ollama trực tiếp.
+- **LiteLLM** = gateway tùy chọn cho multi-provider/routing/fallback/telemetry.
+- **Command Code** = development tool / coding executor / optional runtime provider;
+  ba vai trò này tách biệt và không thay Kafka orchestrator.
 - **Steering/Spec** = luật sống & cách tiến hóa hệ thống.
 
-Điểm cốt lõi: hệ thống "thuộc về bạn" nằm ở ba lớp memory + persona + tools bao
-quanh model, KHÔNG ở việc sở hữu một model train riêng. Model là động cơ thay
-được; ba lớp kia là chiếc xe.
+Điểm cốt lõi: hệ thống "thuộc về bạn" nằm ở memory + persona + tools + contract/gates,
+KHÔNG ở việc sở hữu một model train riêng hay phụ thuộc một gateway/provider duy nhất.
 
 ---
 
@@ -132,7 +140,7 @@ merge tự tính; worker không tự duyệt; gate enforce ngay khi parse; debat
 | 1 | test_evidence do LLM tự khai, gate merge tin số bịa | Cao | ✅ Đã vá (source verified/self_reported + seam verify_test_evidence) |
 | 2 | Modules chạy tuần tự, bỏ qua depends_on | Vừa | Chưa |
 | 3 | Checker gộp artifact, chưa per-module / khác provider | Vừa | Chưa |
-| 4 | Một provider cho mọi role | Thấp | Sẽ giải bằng LiteLLM |
+| 4 | Một provider cho mọi role | Thấp | Sẽ giải qua Provider Interface + LiteLLM optional |
 | 5 | Debate "defend" là ngõ cụt (escalate ngay) | Vừa | Chưa |
 
 Còn lại của #1 trên máy chính: viết `test_runner` thật (pytest sandbox) + cập nhật
@@ -148,7 +156,7 @@ thiểu, (c) đã thử trên máy phụ.
 | Phase | Nội dung |
 |---|---|
 | 0 | Chuẩn hóa DRWF + `.kiro/steering/` + gộp monorepo (đổi `vscode/`→`kafka-app/`) |
-| 1 | Thay routing tự viết bằng LiteLLM (per-role + fallback Ollama) |
+| 1 | Provider Interface → Direct Local Adapter/Ollama → test độc lập → LiteLLM Adapter + external providers |
 | 2 | mem0 làm memory "học theo ngày" |
 | 3 | MCP tools + intent routing (Kafka làm được việc thật) |
 | 4 | Automation (cron/webhook) — **scheduler TỰ XÂY, sản phẩm KHÔNG phụ thuộc KiroCrew** (Kiro chỉ là công cụ phát triển); KHÔNG lồng orchestrator trong orchestrator |
@@ -158,18 +166,20 @@ thiểu, (c) đã thử trên máy phụ.
 
 ## 6. Nguyên tắc kỹ thuật
 
-### 6.1 Tool lại, đừng viết lại
+### 6.1 Tool lại, đừng viết lại — nhưng giữ local độc lập
 
-| Nhu cầu | Dùng sẵn | Thay việc tự viết |
+| Nhu cầu | Dùng sẵn | Nguyên tắc |
 |---|---|---|
-| Routing đa provider + fallback | LiteLLM | client + retry + fallback trong agent_adapter |
-| Memory học theo ngày | mem0 (bolt-on) | tự viết RAG / train model |
-| Calendar/Gmail/GitHub/file | MCP servers có sẵn | tự code OAuth + gọi API |
-| Vector store | Chroma / Qdrant | tự quản index/embedding |
+| Baseline inference local | Ollama direct adapter | không đi qua LiteLLM |
+| Routing đa provider + fallback | LiteLLM Adapter | optional enhancement, không single point of failure |
+| Coding executor / provider phụ | Command Code | tách executor khỏi provider; không orchestration cấp cao |
+| Memory học theo ngày | mem0 (bolt-on) | không tự train facts |
+| Calendar/Gmail/GitHub/file | MCP servers có sẵn | không tự code OAuth nếu không cần |
+| Vector store | Chroma / Qdrant | không tự quản index/embedding |
 | STT + TTS | faster-whisper + Piper (đã dùng) | — đã đúng |
 
 Chỉ tự viết phần độc nhất: **lõi kỷ luật của DRWF** (contracts + gates + debate +
-checker độc lập).
+checker độc lập) và lớp abstraction tối thiểu cần để bảo vệ local-first/provider-agnostic.
 
 ### 6.2 Tối ưu Local AI (thứ tự ROI)
 
@@ -189,7 +199,23 @@ checker độc lập).
 
 ---
 
-## 7. Tài nguyên & Ý tưởng (kho tham khảo)
+## 7. Budget & provider decision
+
+Nguồn chân lý: `architecture/MODEL_PROVIDER_STRATEGY.md`.
+
+Fixed monthly stack đã chốt:
+- ChatGPT Plus / Codex: **$20** — development tooling.
+- Command Code GOAT: **$10** — coding executor + optional Provider API.
+- LiteLLM OSS: **$0 license** — optional gateway.
+- Ollama/local: **$0 API fee** — baseline runtime.
+- **Tổng cố định: $30/tháng.**
+
+Chưa mua PAYG. Chỉ thêm khi usage thật cho thấy cần burst capacity / chạm rolling cap.
+Không dùng nhiều account Go $1 để cộng promotional credit.
+
+---
+
+## 8. Tài nguyên & Ý tưởng (kho tham khảo)
 
 Các repo người dùng lưu để tham khảo/học (chi tiết: `IDEA_BACKLOG.md`):
 UI/UX ([impeccable](https://github.com/pbakaus/impeccable),
@@ -205,10 +231,10 @@ Skill đã có (chi tiết: `SKILL_INVENTORY.md`): bộ built-in Anthropic/Claud
 
 ---
 
-## 8. Kết luận
+## 9. Kết luận
 
 Dự án biến hai project cá nhân thành một hệ thống personal AI có kiến trúc rõ ràng:
-Kafka là gương mặt, DRWF là bộ óc có kỷ luật, ba lớp memory/tool/routing là những
-gì làm hệ thống "thuộc về bạn". Chiến lược thực thi: tái dùng tối đa thư viện chín
-muồi, chỉ tự xây phần độc nhất (kỷ luật DRWF), làm tuần tự theo 6 phase, và giữ
-Ollama local như một lựa chọn có chủ đích cho quyền riêng tư và khả năng offline.
+Kafka là gương mặt, DRWF là bộ óc có kỷ luật, memory/tool/provider interface là các lớp
+làm hệ thống "thuộc về bạn". Chiến lược thực thi: local baseline chạy độc lập trước,
+external providers là enhancement thay thế được, chỉ tự xây phần độc nhất, và giữ
+contract/evidence — không AI judge — làm nguồn chân lý của verification.
