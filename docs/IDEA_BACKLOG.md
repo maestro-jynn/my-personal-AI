@@ -391,3 +391,31 @@ thể — điểm tới hạn là "đủ để bắt tay làm", và đã đủ. 
   LiteLLM-off → LiteLLM Adapter → external provider/routing/telemetry.
 - **Ngày thêm:** 2026-10-01
 - **Trạng thái:** APPROVED
+
+## 25. Hệ thống giám sát nhà — kết nối toàn bộ camera
+
+- **Mục tiêu:** Kết nối toàn bộ camera thuộc nhà/người dùng sở hữu vào một lớp giám sát
+  thống nhất để Kafka có thể xem trạng thái, nhận sự kiện và trả lời các câu hỏi như
+  "camera cửa chính có gì bất thường?" hoặc "từ 22:00 đến giờ có chuyển động không?".
+- **Phạm vi ban đầu:** đọc luồng camera / snapshot, camera registry, trạng thái online,
+  motion/event detection, timeline sự kiện, cảnh báo và truy vấn lại đoạn liên quan.
+  Không cần cho LLM xem video 24/7; detector/rule nhẹ lọc sự kiện trước, chỉ gửi frame/
+  clip liên quan sang vision model khi thật sự cần.
+- **Kiến trúc đề xuất:** `Camera adapters (RTSP/ONVIF/vendor API) -> local camera hub/NVR
+  -> event bus -> Kafka module`. Kafka là lớp hội thoại/orchestration; việc ingest,
+  recording, retention và camera health nằm ở service giám sát riêng, không nhồi vào lõi.
+- **Local-first / privacy:** ưu tiên xử lý và lưu footage trong LAN/NAS/PC tại nhà. Video
+  thô không tự động gửi cloud. Nếu dùng vision model cloud phải là đường optional,
+  policy-controlled và chỉ gửi dữ liệu tối thiểu cần thiết.
+- **An ninh bắt buộc:** camera đặt trên VLAN/subnet riêng nếu có thể; không public RTSP/
+  ONVIF/NVR ra Internet; credential lưu trong secret store, không ghi plaintext vào repo;
+  remote access đi qua VPN/Tailscale/WireGuard hoặc control plane có auth mạnh.
+- **Ranh giới riêng tư:** mục tiêu là giám sát tài sản/không gian của chính người dùng.
+  Không bật nhận diện khuôn mặt/định danh người mặc định; các tính năng nhận diện cá nhân,
+  nếu sau này cần, phải là module opt-in riêng với retention/audit/consent rõ ràng.
+- **Khớp kiến trúc:** module ngoại vi trong Function Factory (#18), dùng Error Tracing
+  (#20) cho camera offline/stream fail và có thể hiển thị qua Control App (#21).
+- **Lộ trình:** P0 camera registry + live/snapshot -> P1 motion/event + notification ->
+  P2 local vision event classification -> P3 natural-language search/timeline summary.
+- **Ngày thêm:** 2026-10-01
+- **Trạng thái:** chưa bắt đầu
