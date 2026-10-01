@@ -331,3 +331,47 @@ thể — điểm tới hạn là "đủ để bắt tay làm", và đã đủ. 
   Bước 1 (SSH) đủ cho hiện tại; API/UI làm khi thật sự cần.
 - **Ngày thêm:** 2026-09-26
 - **Trạng thái:** chưa bắt đầu
+
+
+## 22. Kho pháp luật Việt Nam (nói chung) + Luật Đầu tư (nói riêng) — RAG có citation
+
+- **Mô tả:** Nạp corpus pháp luật VN (chung) và Luật Đầu tư (riêng) vào lớp RAG/memory
+  để Kafka tra cứu, trả lời có dẫn chiếu điều/khoản. Người dùng hỏi bằng giọng/chữ,
+  Kafka truy xuất văn bản gốc và diễn giải.
+- **⚠️ NotebookLM KHÔNG tích hợp vào sản phẩm:** NotebookLM là sản phẩm web ĐÓNG của
+  Google, KHÔNG có API chính thức để Kafka gọi, dữ liệu nằm trên cloud Google. Dùng nó
+  như CÔNG CỤ CÁ NHÂN để tự nghiên cứu/hỏi đáp tài liệu luật — TÁCH RỜI khỏi lõi Kafka.
+  Lớp RAG TRONG sản phẩm phải tự xây bằng vector DB + embedding + citation (tái dùng
+  lớp memory mem0/RAG của dự án).
+- **INVARIANT — citation là BẮT BUỘC, không phải tùy chọn:** luật đầu tư VN thay đổi
+  liên tục (Luật Đầu tư 2020 + nghị định sửa đổi...). RAG mà không trích dẫn chính xác
+  điều/khoản + văn bản + ngày hiệu lực = NGUY HIỂM hơn không có. Mỗi câu trả lời luật
+  PHẢI kèm nguồn gốc (điều luật, số văn bản, ngày) và đánh dấu rõ "văn bản còn hiệu lực
+  không". Khớp invariant "contract/evidence" của dự án — câu trả lời luật phải có
+  evidence là văn bản gốc.
+- **Ranh giới:** công cụ TRA CỨU + diễn giải điều kiện pháp lý, KHÔNG phải tư vấn pháp
+  lý thay luật sư. Vấn đề pháp lý thật → khuyên tham vấn chuyên gia.
+- **Khớp kiến trúc:** RAG/knowledge base thuần (Phase 2 memory), KHÔNG cần train model,
+  KHÔNG cần DRWF cho phần tra cứu. Nguồn dữ liệu: thuvienphapluat / Cơ sở dữ liệu quốc
+  gia về VBQPPL (vbpl.vn) — cần cập nhật định kỳ để bắt sửa đổi.
+- **Ngày thêm:** 2026-10-01
+- **Trạng thái:** chưa bắt đầu
+
+## 23. Module tìm kiếm & phát hiện cơ hội đầu tư
+
+- **Mô tả:** Module thu thập + lọc + đối chiếu điều kiện pháp lý để PHÁT HIỆN cơ hội
+  đầu tư (vd: ngành nào đang mở/ưu đãi, điều kiện pháp lý để đầu tư lĩnh vực Y, ngành
+  có bị hạn chế đầu tư nước ngoài không). Tiêu thụ kho pháp luật/RAG luật (#22) + nguồn
+  dữ liệu đầu tư.
+- **INVARIANT — KHÔNG khuyên đầu tư:** module trình bày DỮ KIỆN + ĐIỀU KIỆN PHÁP LÝ,
+  KHÔNG phán quyết "nên rót vốn vào X" / mua-bán. Lời khuyên tài chính là việc của người
+  dùng/chuyên gia — nếu AI phán quyết, tự tạo rủi ro pháp lý + tài chính. Giống ranh
+  giới của MCP chứng khoán (#12): hệ thống + dữ kiện do ta xây, CHIẾN LƯỢC là quyết định
+  của người dùng.
+- **Khớp kiến trúc:** đây là MỘT MODULE trong Function Factory (#18), KHÔNG phải engine
+  mới — đi theo vòng đời draft → verify → staged → live. Task phức tạp (đối chiếu nhiều
+  nguồn + điều kiện) đi qua DRWF; tra cứu đơn giản đi thẳng RAG luật.
+- **Phụ thuộc:** cần #22 (kho pháp luật/RAG có citation) làm nền — không có citation thì
+  "cơ hội" phát hiện ra không kiểm chứng được.
+- **Ngày thêm:** 2026-10-01
+- **Trạng thái:** chưa bắt đầu
