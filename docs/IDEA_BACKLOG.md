@@ -375,3 +375,19 @@ thể — điểm tới hạn là "đủ để bắt tay làm", và đã đủ. 
   "cơ hội" phát hiện ra không kiểm chứng được.
 - **Ngày thêm:** 2026-10-01
 - **Trạng thái:** chưa bắt đầu
+
+## 24. [APPROVED] Multi-provider / LiteLLM integration
+
+- **Mô tả:** Chuẩn hóa model/provider theo kiến trúc local-first: `Provider Interface`
+  có hai adapter độc lập — `Direct Local Adapter -> Ollama` và `LiteLLM Adapter` cho
+  external providers. LiteLLM/multi-provider là enhancement, KHÔNG phải dependency.
+- **Source of truth:** `docs/architecture/MODEL_PROVIDER_STRATEGY.md`.
+- **Command Code:** CLI development tool, specialized coding executor, và optional
+  runtime Provider API là ba vai trò khác nhau; không trao top-level orchestration cho
+  Command Code.
+- **Budget đã chốt:** ChatGPT Plus/Codex $20 + Command Code GOAT $10 + LiteLLM OSS $0
+  = **$30/tháng cố định**. Chưa mua PAYG; chỉ thêm theo usage/rolling-cap thực tế.
+- **Phase:** Phase 1. Thứ tự bắt buộc: Provider Interface → Direct Local Adapter → test
+  LiteLLM-off → LiteLLM Adapter → external provider/routing/telemetry.
+- **Ngày thêm:** 2026-10-01
+- **Trạng thái:** APPROVED
