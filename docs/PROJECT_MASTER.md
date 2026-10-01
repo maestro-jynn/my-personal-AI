@@ -10,9 +10,13 @@
 Một hệ thống **personal AI** ghép hai project: **Kafka** (trợ lý giọng nói có tính
 cách, chạy Ollama local — STT faster-whisper, TTS Piper) làm *gương mặt/giọng nói*, và
 **DRWF** (Deterministic multi-agent Workflow, pydantic contracts + gates) làm *engine ra
-quyết định có kỷ luật*. Bao quanh là các lớp tái dùng: **memory** (nhớ dữ liệu người
-dùng), **tool/MCP** (làm việc thật), và **provider interface/model routing**. Triết lý:
+quyết định có kỷ luật*. Bao quanh là các lớp tái dùng: **personal context** (nhớ người
+dùng), **world context** (biết bên ngoài đang xảy ra gì), **action layer** (làm việc
+thật), và **provider interface/model routing**. Triết lý:
 *deterministic control + deterministic evidence around probabilistic intelligence*.
+
+Kafka không phải là nơi chứa toàn bộ dữ liệu/tool. Kafka là **AI identity + interface +
+reasoning layer** đứng trên các lớp context và capability có thể thay thế/mở rộng độc lập.
 
 ## 2. Nguyên tắc nền (không đổi)
 
@@ -27,20 +31,98 @@ dùng), **tool/MCP** (làm việc thật), và **provider interface/model routin
 6. **Làm đủ dùng, không expand quá phần cứng** — cải tiến theo *observed failure*.
 7. **Sản phẩm KHÔNG phụ thuộc KiroCrew** — Kiro chỉ là công cụ phát triển; automation
    dùng scheduler tự xây.
+8. **Capability không đồng nghĩa Kafka core.** Traffic/camera/law/event/stock/... là
+   module hoặc external service; Kafka chỉ lấy context/gọi capability khi cần.
 
 ## 3. Kiến trúc tổng thể
 
+### 3.1 Ba năng lực tạo cảm giác "AI riêng"
+
+Mục tiêu dài hạn kiểu Jarvis/Friday/Neuro được chia thành ba trụ:
+
+- **Continuity — tính liên tục:** Kafka nhớ người dùng, lịch sử, sở thích, trạng thái,
+  công việc đang dở và quyết định trước đó.
+- **Perception — khả năng cảm nhận:** Kafka nhận context từ thế giới ngoài như traffic,
+  event, calendar, camera/sensor, web/news, market, law... thông qua module/API/service.
+- **Agency — khả năng hành động:** Kafka có thể gọi tool/MCP/executor/scheduler để làm
+  việc thật thay vì chỉ trả lời.
+
 ```text
-Bạn (voice/text) → KAFKA (persona+STT+TTS) → MEMORY → INTENT ROUTER
-   ├─ task đơn giản → MCP tools
-   └─ task khó → DRWF
-                          ↓
-                    Provider Interface
-                    ├─ Direct Local Adapter → Ollama
-                    └─ LiteLLM Adapter (optional)
-                         ├─ Command Code Provider API
-                         ├─ OpenAI / Anthropic / Gemini
-                         └─ future providers
+                         YOU
+                  voice / text / commands
+                           │
+                           ▼
+                    ┌─────────────┐
+                    │    KAFKA    │
+                    │ persona     │
+                    │ STT / TTS   │
+                    │ reasoning   │
+                    └──────┬──────┘
+                           │
+                           ▼
+                 ┌──────────────────┐
+                 │ CONTEXT ASSEMBLY │
+                 └───────┬──────────┘
+                         │
+        ┌────────────────┼────────────────┐
+        ▼                ▼                ▼
+ PERSONAL CONTEXT    WORLD CONTEXT     ACTION LAYER
+ (Continuity)        (Perception)      (Agency)
+ - memory            - traffic        - MCP/tools
+ - preferences       - events         - scheduler
+ - habits            - law            - executors
+ - history           - markets        - control APIs
+ - goals/state       - camera/sensor  - automation
+ - calendar context  - web/news       - coding actions
+        │                │                │
+        └────────────────┴────────────────┘
+                         │
+                         ▼
+                    INTENT ROUTER
+                   /              \
+          simple capability      complex task
+                 │                    │
+                 ▼                    ▼
+           Tool / Module             DRWF
+                                      │
+                               Verification
+                                      │
+                                Provider Interface
+                               /                  \
+                Direct Local Adapter          LiteLLM Adapter
+                        │                         │
+                        ▼                external providers
+                     Ollama
+```
+
+### 3.2 Ranh giới Kafka vs capability
+
+```text
+Kafka core = identity + persona + reasoning + context assembly + routing
+
+Traffic / Camera / Events / Law / Investment / Calendar / GitHub / ...
+= capability hoặc nguồn context bên ngoài Kafka core
+```
+
+Ví dụ "Kafka biết đường đang cấm" thực tế là:
+
+```text
+Traffic/Event module -> normalize/verify data -> Context Assembly -> Kafka diễn giải
+```
+
+Kafka không tự "biết" dữ liệu đó trong model weights.
+
+### 3.3 Model/provider layer
+
+```text
+Kafka/DRWF
+   ↓
+Provider Interface
+   ├─ Direct Local Adapter → Ollama
+   └─ LiteLLM Adapter (optional)
+        ├─ Command Code Provider API
+        ├─ OpenAI / Anthropic / Gemini
+        └─ future providers
 ```
 
 **Invariant:** LiteLLM không được trở thành đường bắt buộc tới Ollama. Tắt LiteLLM thì
@@ -81,9 +163,9 @@ docs/
 |---|---|
 | 0 | Chuẩn hóa DRWF + steering + monorepo |
 | 1 | Provider Interface → Direct Local Adapter/Ollama → test local-first → LiteLLM Adapter + external providers |
-| 2 | mem0 (memory học theo ngày) |
-| 3 | MCP tools + intent router + module registry |
-| 4 | Automation — scheduler TỰ XÂY (không KiroCrew) |
+| 2 | Memory/state cho **Continuity** |
+| 3 | MCP tools + intent router + module registry; mở **Perception** và **Agency** qua capability |
+| 4 | Scheduler/event-driven automation; tăng **Agency** chủ động |
 | 5 | (tùy chọn) LoRA persona mỏng |
 
 Task thực thi có thứ tự: **`EXECUTION_TASKS.md`**.
@@ -115,11 +197,13 @@ và optional runtime provider. Nó không thay Kafka/DRWF làm top-level orchest
 ## 9. Kho ý tưởng — xem `IDEA_BACKLOG.md`
 
 Nhóm chính:
-- **Voice:** PhoWhisper, VibeVoice, voice real-time.
-- **Tác vụ:** Tarot, lối sống khỏe, chứng khoán theo phase, kho pháp luật VN, module
-  phát hiện cơ hội đầu tư có citation/điều kiện pháp lý.
-- **Hạ tầng/kỷ luật:** Function Factory, Verification Layer, Error Tracing, Control App,
-  persona memory→LoRA, multi-provider/LiteLLM approved strategy.
+- **Voice / interface:** PhoWhisper, VibeVoice, voice real-time.
+- **Personal context / continuity:** memory, persona, preference learning.
+- **World context / perception:** traffic + road-event intelligence, personalized event
+  discovery, camera monitoring, law, markets, investment data.
+- **Action / agency:** MCP tools, scheduler/automation, Control App, coding executor.
+- **Hạ tầng/kỷ luật:** Function Factory, Verification Layer, Error Tracing,
+  multi-provider/LiteLLM approved strategy.
 
 ## 10. Skill đã có — xem `SKILL_INVENTORY.md`
 
@@ -127,10 +211,12 @@ Built-in dev tooling + bộ `mattpocock/skills` import hữu ích cho DRWF.
 
 ## 11. Trạng thái & bước tiếp theo
 
-- **XONG:** khung thiết kế + quyết định provider/budget.
+- **XONG:** khung thiết kế + quyết định provider/budget + mô hình khái niệm
+  Continuity/Perception/Agency.
 - **Phase 1 phải làm đúng thứ tự:** Provider Interface → Direct Local Adapter → test
   LiteLLM-off → LiteLLM Adapter → external providers/routing/telemetry.
-- **Sau đó:** verification v0.1 → STT → router/module → voice → memory.
+- **Sau đó:** verification v0.1 → STT → memory/state → router/module → tools/world context
+  → scheduler/automation → voice refinement.
 
 ---
 *Danh mục chính: `ARCHITECTURE_PAPER.md` · `DEVELOPMENT_LIFECYCLE.md` ·
