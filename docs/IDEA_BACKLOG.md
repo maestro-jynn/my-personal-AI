@@ -375,3 +375,19 @@ thể — điểm tới hạn là "đủ để bắt tay làm", và đã đủ. 
   "cơ hội" phát hiện ra không kiểm chứng được.
 - **Ngày thêm:** 2026-10-01
 - **Trạng thái:** chưa bắt đầu
+
+## 24. Nghiên cứu UI icon hình động cho Silver Wolf
+
+- **Mô tả:** Nghiên cứu cách dùng animated icons/motion icons cho UI Silver Wolf để
+  tạo cảm giác coder/hacker sống động nhưng vẫn rõ trạng thái hệ thống và không gây
+  rối mắt. Tập trung vào các icon có animation theo trạng thái như idle, hover,
+  loading, running, success, warning, error và agent/tool activity.
+- **Phạm vi nghiên cứu:** thư viện animated icon, SVG/Lottie/CSS animation, hiệu năng,
+  khả năng theme theo phong cách Silver Wolf, accessibility/reduced-motion, và quy tắc
+  khi nào icon được phép chuyển động.
+- **Liên kết:** mở rộng trực tiếp từ #1 (UI/UX) và #5 (morphicons). Chưa triển khai
+  frontend ở giai đoạn hiện tại; chỉ nghiên cứu + ghi lại guideline/reference để dùng
+  sau khi backend architecture ổn định.
+- **Ngày thêm:** 2026-10-02
+- **Trạng thái:** hàng chờ / chưa bắt đầu
+
