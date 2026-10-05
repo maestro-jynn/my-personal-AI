@@ -98,13 +98,42 @@ Nhóm chính:
 Built-in KiroCrew (dev only) + bộ `mattpocock/skills` import (to-spec, to-tickets... hữu
 ích cho DRWF).
 
-## 10. Trạng thái & bước tiếp theo
+## 10. Trạng thái & thứ tự ưu tiên hiện tại
 
-- **XONG:** toàn bộ khung thiết kế (kiến trúc, spec, lifecycle, hardware, tasks, ý tưởng,
-  monorepo deploy-được, vá test_evidence).
-- **CHỜ máy chính:** T0 môi trường → T1 test_runner thật → T2 LiteLLM → T3 verification
-  v0.1 → T4 nghe (PhoWhisper) → T5 router/module → T6 voice real-time → T7 memory.
-- **Nên làm sớm bất kể:** gom `docs/` + `personal-ai/` ra git repo riêng.
+**Nguyên tắc:** backend-first. Không khóa frontend/UI trước khi backend contracts, storage,
+security, access control, model routing và token/context budget đã ổn định.
+
+### Priority order (source of truth)
+
+1. **Backend architecture core** — Core/Router/Scheduler/Worker Runtime, module/block
+   boundaries, API contracts, source-of-truth.
+2. **Node architecture + observability** — G5 GE Linux worker trước; Health/Spec/Work
+   Check, trace_id/run_id/job_id, resource scheduler; thiết kế để scale thêm node sau.
+3. **Storage architecture** — hot/warm/cold data, NVMe/HDD, artifact lifecycle, backup/
+   retention và abstraction Local/S3/MinIO; quyết định S3 dựa trên growth thực tế.
+4. **Security architecture** — sandbox, capability/policy, credential broker, approval
+   gate, egress control, supply-chain trust, security trace, adversarial/red-team harness.
+5. **Access Control & Delegation** — role + module entitlement + capability + resource
+   scope + context/ReBAC; delegated app surfaces (vd. Stock App) và revoke/audit.
+6. **Model optimization** — local/cloud routing, quantization, VRAM/RAM planning,
+   concurrency, cache, fallback và task-to-model mapping.
+7. **Token/context optimization** — pruning, memory retrieval, prompt compression,
+   dedup/repeat reduction, agent-specific context và context budget.
+8. **UI Contract** — chuẩn hóa node/task/auth/permission/security state backend phát ra.
+9. **Frontend / UI Runtime** — node dashboard, health/spec/work, trace/error, approval,
+   access-control UI.
+10. **Skin Factory** — theme/components/icons/motion/sound, editable preview theo vùng,
+    patch/diff, versioning và rollback.
+11. **Mobile Companion** — chat/voice, monitoring, approve/reject, delegated limited
+    surfaces; làm sau khi access-control + UI contract ổn định.
+
+### Trạng thái
+
+- **ĐÃ CÓ:** khung DRWF/verification, monorepo, tài liệu kiến trúc và backlog mở rộng.
+- **ĐANG THIẾT KẾ:** Silver Wolf backend-first architecture, hardware/node topology,
+  security/access-control, UI runtime/skin factory và mobile companion.
+- **BƯỚC THỰC THI TIẾP:** cập nhật architecture/hardware plan theo desktop main node +
+  G5 GE Linux worker, rồi triển khai vertical slice backend/node observability trước UI.
 
 ---
 *Danh mục file: `ARCHITECTURE_PAPER.md` · `DEVELOPMENT_LIFECYCLE.md` ·
