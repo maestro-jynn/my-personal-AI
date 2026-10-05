@@ -560,3 +560,55 @@ thể — điểm tới hạn là "đủ để bắt tay làm", và đã đủ. 
 - **Ngày thêm:** 2026-10-05
 - **Trạng thái:** hàng chờ / research trước khi triển khai
 
+## 28. Access Control & Delegation — phân quyền theo tầng/module/capability
+
+- **Mục tiêu:** cho phép chia sẻ một phần năng lực của Silver Wolf cho người khác mà
+  không mở toàn bộ hệ thống. Ví dụ: một người chỉ được dùng module chứng khoán thì chỉ
+  thấy stock surface, dữ liệu và action được cấp; không thấy Core, node, file cá nhân,
+  memory, secrets, admin UI hay module khác.
+- **Nguyên tắc bắt buộc:** deny-by-default, least privilege, authorize trên mọi request,
+  không tin network location, và quyền của một resource/module KHÔNG tự lan sang resource khác.
+- **Mô hình đề xuất:** kết hợp nhiều lớp thay vì RBAC thuần:
+  1. **Role:** owner / admin / operator / member / guest/service.
+  2. **Module entitlement:** user được phép thấy/gọi module nào (stocks, tarot, legal RAG...).
+  3. **Capability:** trong module đó được làm gì — read/query/export/alert/create/update/
+     execute/approve/admin.
+  4. **Resource scope:** chỉ được truy cập object/data nào, portfolio/watchlist/workspace
+     nào, dữ liệu của chính mình hay shared data.
+  5. **Context/attribute policy:** device, session trust, time, network, risk score,
+     action amount/sensitivity để step-up hoặc deny.
+  6. **Relationship policy (ReBAC):** owner/member/guest của workspace/module/resource
+     để hỗ trợ chia sẻ linh hoạt sau này.
+- **Ví dụ Stock Guest:**
+  - ALLOW: stock.query, stock.watchlist.read, stock.alert.create (trong workspace được share).
+  - OPTIONAL: stock.paper_trade nếu owner bật.
+  - DENY: trade.real, SilverWolf.Core.*, node.*, files.private.*, memory.owner.*, secrets.*,
+    security.*, admin.*, shell.*, MCP không thuộc stock.
+  - UI chỉ render các route/component được backend entitlement trả về; ẩn UI KHÔNG thay
+    cho authorization ở backend.
+- **Policy architecture:** tách Policy Enforcement Point (PEP) ở API/tool/module boundary
+  và Policy Decision Point (PDP) để đánh giá policy; policy administration/versioning nằm
+  riêng. Mọi tool call/MCP call nhạy cảm phải đi qua PEP trước khi execution.
+- **Delegated App Surface:** có thể phát hành các "app surface" giới hạn như Stock App,
+  Legal App... dùng chung Silver Wolf backend nhưng mỗi app nhận token/audience/scope riêng,
+  tránh cấp quyền vào root control plane.
+- **Session & token:** access token ngắn hạn, refresh/session có revoke, audience/module
+  binding, scope claims; không dùng một admin token cho mọi client. Mobile/browser/device
+  có thể revoke độc lập.
+- **Step-up authorization:** action nhạy cảm (vd giao dịch thật, export dữ liệu nhạy cảm,
+  thay policy) yêu cầu xác nhận bổ sung/2FA/owner approval và phải bind confirmation vào
+  đúng transaction/action đang thực hiện.
+- **Data isolation:** row/object-level filtering ở service/data layer; module stock không
+  được query trực tiếp DB/admin schema. Mỗi service/account DB chỉ có quyền tối thiểu cần thiết.
+- **Audit:** log ai / action gì / resource nào / module nào / policy decision / reason /
+  session-device / trace_id. Cần tool "why allowed/why denied" để debug policy dễ dàng.
+- **Security tests:** matrix user×module×capability×resource và negative tests bắt buộc:
+  horizontal privilege escalation, vertical escalation, IDOR/BOLA, token scope confusion,
+  module-to-core escape, stale/revoked token, confused-deputy giữa tools/MCP.
+- **Scale path:** bắt đầu bằng policy model đơn giản trong backend; nếu quan hệ chia sẻ phức
+  tạp thì nghiên cứu OpenFGA/Zanzibar-style ReBAC thay vì tự hardcode permission graph.
+- **Liên kết:** Security Architecture (#26), Mobile Companion (#27), Stock module (#12),
+  Node Observability (#25), UI Runtime/Skin Factory (#1).
+- **Ngày thêm:** 2026-10-05
+- **Trạng thái:** hàng chờ / cần thiết kế policy model trước khi public/shared access
+
