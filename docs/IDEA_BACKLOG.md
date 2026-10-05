@@ -515,3 +515,48 @@ thể — điểm tới hạn là "đủ để bắt tay làm", và đã đủ. 
 - **Ngày thêm:** 2026-10-05
 - **Trạng thái:** hàng chờ / cần research sâu trước khi triển khai
 
+## 27. Silver Wolf Mobile Companion — ứng dụng Android/iOS
+
+- **Mục tiêu:** phát triển một mobile companion app cài trực tiếp trên điện thoại để người
+  dùng tương tác với Silver Wolf mọi lúc mà không đưa backend nặng lên mobile. Điện thoại là
+  client/operator console; Desktop/worker nodes vẫn giữ compute, state và source of truth.
+- **Use cases chính:**
+  - chat/voice với Silver Wolf;
+  - xem Node Observability: health/spec/work, CPU/RAM/GPU/VRAM, queue, progress;
+  - nhận push notification/cảnh báo;
+  - approve/reject action nhạy cảm từ Approval Gate;
+  - upload ảnh/file từ điện thoại vào workflow;
+  - xem trace/log rút gọn;
+  - start/pause/cancel task và chuyển node profile (Eco/Balanced/Compute/Maintenance);
+  - quick actions/widget cho các lệnh thường dùng.
+- **Kiến trúc:** app mobile chỉ consume API/event stream chuẩn hóa từ backend; không chứa
+  business logic cốt lõi. Có thể reuse UI Contract/Skin Factory (#1) và Node Observability
+  (#25). Backend expose auth/API/WebSocket hoặc SSE; mobile render state và gửi command.
+- **Kết nối từ xa:** ưu tiên private overlay network thay vì expose control API thẳng ra
+  Internet. Tailscale/WireGuard là ứng viên tốt; cần ACL/device identity và TLS. Mobile app
+  không lưu raw backend/admin secrets.
+- **Bảo mật mobile:** biometric unlock tùy chọn, token ngắn hạn/refresh token trong secure
+  keystore, certificate pinning nếu phù hợp, remote revoke device, approval step-up cho
+  action nguy hiểm, session timeout và audit trail. Liên kết trực tiếp Security Architecture
+  (#26).
+- **Framework cần đánh giá:**
+  1. **Flutter:** một codebase cho Android/iOS/web/desktop, phù hợp nếu muốn UI/animation/
+     Skin Factory nhất quán nhiều nền tảng.
+  2. **React Native + Expo:** tốc độ phát triển cao, ecosystem JS/TS lớn, phù hợp nếu
+     frontend chính cũng đi theo React/TypeScript.
+  3. **Capacitor/PWA wrapper:** lựa chọn nhẹ nếu UI Runtime sau này web-first; reuse web UI
+     tốt nhưng cần kiểm tra giới hạn native/background/push.
+- **Khuyến nghị hiện tại:** chưa khóa framework trước khi UI Runtime/API contract ổn định.
+  Nếu Skin Factory và animation trở thành trọng tâm đa nền tảng, ưu tiên benchmark Flutter;
+  nếu frontend web dùng React/TS sâu, ưu tiên benchmark Expo/React Native.
+- **Lộ trình:**
+  1. mobile web/PWA hoặc prototype rất mỏng để xác thực API/UX;
+  2. Android companion app cho thiết bị người dùng;
+  3. push notification + voice + secure approval;
+  4. iOS nếu cần;
+  5. Skin Factory/mobile layouts và widget/quick actions.
+- **Nguồn nghiên cứu 2026:** Flutter supported platforms; Expo/React Native; Capacitor;
+  Tailscale Android + ACL/private tailnet.
+- **Ngày thêm:** 2026-10-05
+- **Trạng thái:** hàng chờ / research trước khi triển khai
+
