@@ -6,13 +6,46 @@ không tự phát sinh.
 
 ---
 
-## 1. Công cụ / kỹ năng thiết kế UI/UX
+## 1. UI Runtime / Skin Factory cho Silver Wolf
 
-- **Mô tả:** Xây dựng cho hệ thống một năng lực (skill/công cụ) về thiết kế UI/UX
-  — để sau này trợ lý có thể hỗ trợ hoặc tự tạo giao diện có chất lượng thiết kế tốt.
-- **Reference:** [pbakaus/impeccable](https://github.com/pbakaus/impeccable) — học
-  nguyên tắc / tiêu chuẩn thiết kế UI.
+- **Mục tiêu:** Tách frontend khỏi backend bằng một UI Contract/API ổn định. Backend chỉ
+  phát state chuẩn hóa; UI Runtime chịu trách nhiệm render. Về lâu dài scale thành
+  **Skin Factory** để tạo, cài, đổi và tùy biến nhiều skin mà không đụng business logic.
+- **Nguyên tắc kiến trúc:** skin KHÔNG chứa business logic. Skin chỉ consume các state như
+  `node.health`, `node.spec`, `node.work`, `agent.status`, `mission.progress`,
+  `trace.error`, `system.mode`... từ backend.
+- **Cấu phần Skin Factory:**
+  - design tokens: màu, font, spacing, border, glow;
+  - component skin: node card, health bar, taskbar, console, sidebar;
+  - animated icon set / motion rules;
+  - sound pack;
+  - avatar/persona visual;
+  - layout preset;
+  - terminal style;
+  - state mapping: idle / thinking / working / warning / failed;
+  - accessibility / reduced-motion.
+- **Preview có chỉnh sửa trực tiếp:** Preview phải cho phép khoanh/chọn vùng UI rồi sửa
+  đúng phần đã chọn. Selection cần map ngược về component/token/state tương ứng, hỗ trợ
+  ít nhất 3 mức:
+  1. **Element-level:** icon, button, label, badge...
+  2. **Component-level:** node card, health bar, taskbar...
+  3. **Region/layout-level:** sidebar, dashboard area, panel group...
+- **Patch workflow:** mọi chỉnh sửa từ preview phải tạo patch/diff nhỏ, không rewrite cả
+  skin. Flow chuẩn: `select region → inspect mapping → edit request → generate patch →
+  preview diff → apply/revert`.
+- **Versioning/rollback:** lưu lịch sử thay đổi skin theo version; mỗi patch phải rollback
+  được. Có thể hiển thị change log kiểu `node-card/glow ↓`, `gpu-icon 18→14`,
+  `health-bar 6→4`.
+- **Node UI:** Node Observability (#25) là consumer đầu tiên rất phù hợp cho UI Runtime:
+  mỗi node có thể render health/spec/work block, resource meter, queue/progress và mode
+  Eco/Balanced/Compute/Maintenance.
+- **Reference:** [pbakaus/impeccable](https://github.com/pbakaus/impeccable) — học nguyên
+  tắc/tiêu chuẩn UI; liên kết với #5 morphicons và #24 animated icon research.
+- **Phạm vi hiện tại:** CHƯA triển khai frontend trước khi backend architecture, storage,
+  model optimization và token/context optimization ổn định. Giai đoạn này chỉ chốt
+  contract, guideline và backlog thiết kế.
 - **Ngày thêm:** 2026-09-23
+- **Cập nhật:** 2026-10-05
 - **Trạng thái:** chưa bắt đầu
 
 ## 2. Học tự xây các công cụ từ đầu (build-your-own-x)
