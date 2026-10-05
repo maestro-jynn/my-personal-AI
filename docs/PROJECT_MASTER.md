@@ -174,7 +174,7 @@ API stability, resource cost, offline/local fit, Windows/Linux support, extensib
 test coverage, migration/exit cost. Nếu không đạt thì mới cân nhắc build thay thế.
 
 ---
-*Danh mục file: `ARCHITECTURE_PAPER.md` · `DEVELOPMENT_LIFECYCLE.md` ·
+*Danh mục file: `ARCHITECTURE_PAPER.md` · `MACHINE_BOOTSTRAP.md` · `DEVELOPMENT_LIFECYCLE.md` ·
 `SPEC_verification-layer.md` · `LOCAL_AI_OPTIMIZATION.md` · `HARDWARE_PLAN.md` ·
 `EXECUTION_TASKS.md` · `IDEA_BACKLOG.md` · `SKILL_INVENTORY.md` ·
 `KAFKA_LIFE_SUPPORT_IDEAS.md` · `personal-ai/` (monorepo).*
