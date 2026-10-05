@@ -488,6 +488,23 @@ thể — điểm tới hạn là "đủ để bắt tay làm", và đã đủ. 
   - poisoned dependency / supply-chain scenario;
   - scheduler abuse / node capability spoofing.
   Mỗi case phải có expected policy outcome và pass/fail evidence.
+- **Offensive Security / Hack Simulation:** thêm lớp mô phỏng tấn công chủ động trong lab
+  hoặc trên chính hạ tầng/repo được phép kiểm thử. Mục tiêu là chứng minh "có khai thác được
+  thật không" thay vì chỉ dừng ở cảnh báo scanner. Các hướng nghiên cứu/kiểm thử gồm:
+  - recon nội bộ và attack-surface mapping;
+  - service/port enumeration trong lab;
+  - auth/session/permission abuse có kiểm soát;
+  - exploit validation đối với dependency/CVE đã biết trong môi trường thử nghiệm;
+  - privilege-boundary testing giữa Core / Worker / MCP / tool / container;
+  - lateral-movement simulation giữa các node Silver Wolf;
+  - credential misuse simulation bằng token giả/credential canary;
+  - persistence/detection exercise trong sandbox để kiểm tra khả năng phát hiện;
+  - post-exploitation evidence collection để xác định blast radius thực tế.
+  Mọi exploit/hack module phải chạy theo scope allowlist, có kill-switch, audit log, rate limit,
+  và mặc định chỉ dùng target localhost/lab/node đã đăng ký quyền kiểm thử.
+- **Attack Library / Security Research Sources:** có thể nhập các repo red-team/pentest/AI
+  security đáng tin cậy (vd. Strix, PentestGPT, hackingBuddyGPT, awesome-red-team và repo người
+  dùng chia sẻ sau này) làm nguồn tham khảo/test case; không copy mù code exploit vào runtime.
 - **Vá lỗi:** mọi lỗ hổng tìm thấy phải map về đúng block sở hữu trách nhiệm, tạo regression
   test trước khi đóng issue để tránh tái phát.
 - **Nguồn tham khảo public:** Meta/Facebook MCPGuard-Dynamic (eBPF capability enforcement),
