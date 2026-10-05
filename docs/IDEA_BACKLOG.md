@@ -391,3 +391,31 @@ thể — điểm tới hạn là "đủ để bắt tay làm", và đã đủ. 
 - **Ngày thêm:** 2026-10-02
 - **Trạng thái:** hàng chờ / chưa bắt đầu
 
+## 25. Node Observability Blocks — Health / Spec / Processing Check
+
+- **Mô tả:** Thiết kế một lớp quan sát trạng thái cho mọi compute node của Silver Wolf
+  (G5 GE hiện tại và các node bổ sung sau này) theo đúng triết lý module/block: mỗi node
+  phải expose các block trạng thái độc lập, dễ trace, dễ thay thế, dễ mở rộng.
+- **Ba block bắt buộc:**
+  1. **Health Check:** kiểm tra node còn sống và tài nguyên có hoạt động bình thường không
+     (online/offline, CPU/RAM/GPU/VRAM, nhiệt độ, disk, network, CUDA/driver, service health).
+  2. **Spec Check:** kiểm tra capability/spec thực tế của node so với cấu hình đã đăng ký
+     (CPU/GPU/RAM/storage, model support, container/runtime, version/driver, tags/capabilities).
+     Nếu spec drift so với registry thì phải báo rõ.
+  3. **Processing / Work Check:** theo dõi node đang làm gì và mức tiến độ hiện tại
+     (idle/queued/running/blocked/failed/completed, task hiện tại, queue depth, ETA nếu có,
+     resource usage, trace_id/run_id/job_id).
+- **UI tương lai:** có thể hiển thị dưới dạng taskbar/health bar/progress bar cho từng node,
+  ví dụ CPU/RAM/GPU load, health badge, queue badge, progress của job hiện tại. UI chỉ là
+  consumer; source of truth nằm ở backend observability API.
+- **Contract gợi ý:** mỗi node expose các endpoint/block độc lập như
+  `/health`, `/spec`, `/work` (hoặc một snapshot chuẩn hóa), để scheduler, tracing và
+  frontend đều đọc cùng một schema.
+- **Nguyên tắc:** observability KHÔNG tự quyết định scheduling; nó chỉ cung cấp trạng thái
+  tin cậy cho Scheduler/Router. Verification kiểm chất lượng output, còn Node Observability
+  kiểm sức khỏe/capability/trạng thái thực thi của hạ tầng.
+- **Liên kết:** mở rộng trực tiếp #20 Error Tracing và #21 Control App; phù hợp kiến trúc
+  block/module để cô lập lỗi và cập nhật từng lớp độc lập.
+- **Ngày thêm:** 2026-10-05
+- **Trạng thái:** hàng chờ / chưa bắt đầu
+
