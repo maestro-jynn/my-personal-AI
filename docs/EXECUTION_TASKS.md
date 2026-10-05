@@ -87,14 +87,28 @@ Theo `SPEC_verification-layer.md`. CHỈ làm phần v0.1, KHÔNG hidden/mutatio
 ---
 
 ## Thứ tự khuyến nghị & lý do
+
+> **Cập nhật 2026-10-05:** roadmap tổng thể ưu tiên backend-first. Các task T0–T7 bên
+> trên vẫn là backlog kỹ thuật hợp lệ, nhưng không còn là thứ tự ưu tiên cấp hệ thống.
+
 ```
-T0 (nền) → T1 (đóng lỗ hổng verified) → T2 (LiteLLM: bắt buộc vì VRAM 4GB)
-→ T3 (verification v0.1) → T4 (nghe) → T5 (router/module) → T6 (voice real-time)
-→ T7 (memory) → USE IT → observed failure dẫn đường v0.2
+P1 Backend Core
+→ P2 Node Runtime + Health/Spec/Work Observability
+→ P3 Storage Architecture
+→ P4 Security + Red-Team Harness
+→ P5 Access Control & Delegation
+→ P6 Model Optimization
+→ P7 Token/Context Optimization
+→ P8 UI Contract
+→ P9 Frontend/UI Runtime
+→ P10 Skin Factory
+→ P11 Mobile Companion
 ```
-Reliability trước optimization. Làm đủ dùng, không expand quá phần cứng. Các tầng nâng
-cao (hidden tests/mutation/property, node phân tán v2, parallel module) chỉ mở khi có
-failure thật hoặc có phần cứng — KHÔNG xây trước.
+
+**Rule:** không bắt đầu P8–P11 trước khi các contract P1–P7 đủ ổn định để tránh UI
+khóa cứng backend. Reliability + security + observability trước optimization; model/token
+optimization trước frontend. Node mới phải plug vào cùng Worker/Observability contract,
+không tạo nhánh kiến trúc riêng.
 
 ## Backlog DRWF gốc (xen vào khi thuận tiện, không chặn đường chính)
 - depends_on / topo-sort + song song (mở khi có node thứ 2 — v2).
