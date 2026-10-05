@@ -452,3 +452,49 @@ thể — điểm tới hạn là "đủ để bắt tay làm", và đã đủ. 
 - **Ngày thêm:** 2026-10-05
 - **Trạng thái:** hàng chờ / chưa bắt đầu
 
+## 26. Security Architecture + Adversarial Self-Test for Silver Wolf
+
+- **Mục tiêu:** xây một security layer độc lập cho Silver Wolf, bám triết lý module/block,
+  để dễ audit, trace, test, vá và mở rộng khi thêm node/tool/MCP/provider mới.
+- **Nguyên tắc:** không cho agent/runtime quyền rộng mặc định. Mỗi hành động phải đi qua
+  capability/policy rõ ràng; secrets không nằm trong prompt/context/tool env nếu có thể tránh.
+- **Các block đề xuất:**
+  1. **Sandbox Block:** cô lập execution theo task/agent; mặc định không host mount, không
+     Docker socket, hạn chế network egress; cân nhắc gVisor/Kata/Firecracker cho workload
+     rủi ro cao thay vì coi Docker là boundary tuyệt đối.
+  2. **Capability / Policy Engine:** allowlist đường dẫn, network destination, process,
+     tool/MCP capability và action type theo từng task.
+  3. **Credential Broker:** secrets giữ ngoài sandbox; agent gọi proxy/capability endpoint,
+     không nhận raw API key/token trực tiếp.
+  4. **Approval Gate:** các action nhạy cảm phải hiển thị exact command/file diff/
+     destination/permission để user approve/reject trước khi apply.
+  5. **Egress Control:** domain/IP allowlist/denylist; chặn exfiltration ngoài scope.
+  6. **Supply-chain / Tool Trust:** fingerprint schema/toolset; nếu tool/MCP thay đổi
+     definition/schema thì yêu cầu review/re-approve trước khi cho chạy.
+  7. **Security Trace:** mọi action nhạy cảm gắn trace_id/run_id/job_id, policy decision,
+     requested capability, result và evidence.
+  8. **Node Security Posture:** mở rộng Node Observability (#25) với patch level, kernel,
+     driver, exposed ports, service privileges và security drift.
+- **Adversarial Self-Test / Red-Team Harness:** tạo một bộ test có kiểm soát để tự tấn công
+  chính Silver Wolf trong môi trường do người dùng sở hữu/cho phép. Test ít nhất:
+  - direct / indirect prompt injection;
+  - unauthorized tool use / excessive agency;
+  - path traversal / unsafe file write;
+  - secret exposure;
+  - malicious MCP/tool definition;
+  - network exfiltration attempt;
+  - sandbox escape assumptions;
+  - privilege escalation assumptions;
+  - poisoned dependency / supply-chain scenario;
+  - scheduler abuse / node capability spoofing.
+  Mỗi case phải có expected policy outcome và pass/fail evidence.
+- **Vá lỗi:** mọi lỗ hổng tìm thấy phải map về đúng block sở hữu trách nhiệm, tạo regression
+  test trước khi đóng issue để tránh tái phát.
+- **Nguồn tham khảo public:** Meta/Facebook MCPGuard-Dynamic (eBPF capability enforcement),
+  ai-agent-security-sandbox (prompt injection/tool abuse test catalog), cộng đồng self-hosted
+  về sandboxing, credential isolation và approval-gated apply.
+- **Ranh giới:** chỉ red-team repo/hạ tầng do người dùng sở hữu hoặc có quyền kiểm thử.
+  Không dùng harness để xâm nhập hệ thống bên thứ ba.
+- **Ngày thêm:** 2026-10-05
+- **Trạng thái:** hàng chờ / cần research sâu trước khi triển khai
+
