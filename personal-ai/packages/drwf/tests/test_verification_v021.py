@@ -181,3 +181,16 @@ def test_correct_calibrated_pairs_allow_valid_receipt(risk, tmp_path):
     r = receipt(Risk(risk))
     decision = merge(r, tmp_path, risk=risk, calibrated_pairs=CALIBRATED)
     assert decision["decision"] == "merge", decision
+
+
+@pytest.mark.parametrize("field,code", [
+    ("checker_session", "SAME_OR_MISSING_SESSION"),
+    ("checker_principal", "SAME_OR_MISSING_PRINCIPAL"),
+])
+def test_missing_trusted_identity_fields_fail_closed(field, code, tmp_path):
+    blocked(replace(receipt(), **{field: ""}), code, tmp_path)
+
+
+def test_missing_R3_workspace_identity_fails_closed(tmp_path):
+    blocked(replace(receipt(Risk.HIGH), checker_workspace=""),
+            "WORKSPACE_NOT_ISOLATED", tmp_path, risk="HIGH", pairs=CALIBRATED)
