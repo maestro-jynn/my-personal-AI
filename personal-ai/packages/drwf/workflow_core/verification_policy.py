@@ -114,9 +114,17 @@ def evaluate_receipt(
     tier = RISK_TIERS[risk]
     if receipt.risk != risk:
         errors.append("RISK_MISMATCH")
-    if not receipt.worker_session or receipt.worker_session == receipt.checker_session:
+    if (
+        not receipt.worker_session
+        or not receipt.checker_session
+        or receipt.worker_session == receipt.checker_session
+    ):
         errors.append("SAME_OR_MISSING_SESSION")
-    if not receipt.worker_principal or receipt.worker_principal == receipt.checker_principal:
+    if (
+        not receipt.worker_principal
+        or not receipt.checker_principal
+        or receipt.worker_principal == receipt.checker_principal
+    ):
         errors.append("SAME_OR_MISSING_PRINCIPAL")
     if not receipt.contract_hash_worker or receipt.contract_hash_worker != receipt.contract_hash_checker:
         errors.append("CONTRACT_MISMATCH")
@@ -150,7 +158,9 @@ def evaluate_receipt(
             errors.append("STRATEGY_NOT_CALIBRATED")
     if tier == "R3":
         if (
-            receipt.worker_workspace == receipt.checker_workspace
+            not receipt.worker_workspace
+            or not receipt.checker_workspace
+            or receipt.worker_workspace == receipt.checker_workspace
             or not receipt.checker_workspace_isolated
         ):
             errors.append("WORKSPACE_NOT_ISOLATED")
