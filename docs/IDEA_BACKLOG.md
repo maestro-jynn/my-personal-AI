@@ -612,3 +612,15 @@ thể — điểm tới hạn là "đủ để bắt tay làm", và đã đủ. 
 - **Ngày thêm:** 2026-10-05
 - **Trạng thái:** hàng chờ / cần thiết kế policy model trước khi public/shared access
 
+## 29. AI Shopping Agent — săn sale Shopee / Lazada (human-approved purchase)
+
+- **Mục tiêu:** Module/skill của Silver Wolf theo dõi sản phẩm trên Shopee và Lazada, so sánh đúng biến thể/SKU, phát hiện deal thực, kiểm tra voucher và hỗ trợ chuẩn bị mua hàng **chỉ sau khi người dùng xác nhận**.
+- **Chức năng:** Product Discovery; Price Tracking (lịch sử giá, cảnh báo tăng giá trước sale); Voucher Optimizer (điều kiện, trần giảm, phí ship, phương thức thanh toán); Deal Evaluator (uy tín shop, SKU, giá thực trả); Purchase Assistant (mở trang/chuẩn bị checkout khi được phép).
+- **Mức độ xác minh giá:** estimated (giá/voucher công khai) → conditional (đã kiểm tra điều kiện) → checkout-verified (tổng tiền hiển thị ở phiên thanh toán). Không khẳng định voucher cá nhân áp dụng nếu chưa kiểm chứng.
+- **Kiến trúc:** skill/module độc lập trong Function Factory (#18), adapter riêng cho từng nền tảng, scheduler + PostgreSQL lưu lịch sử, deterministic pricing engine; Silver Wolf intent router gọi module, workflow phức tạp đi qua DRWF/verification. Telegram/Web UI hoặc Mobile Companion (#27) nhận thông báo và approve.
+- **Approval gate:** mặc định read-only; không tự đặt hàng/thanh toán. Trước bước mua cần hiển thị chính xác sản phẩm/SKU/shop/số lượng/giá cuối/phí ship/voucher/địa chỉ giao hàng và yêu cầu xác nhận tường minh. Giá hoặc điều kiện thay đổi → xác nhận lại. Ghi audit trace, có cancel/kill switch; credentials tách khỏi LLM.
+- **Giới hạn tích hợp:** ưu tiên API được cấp phép và nguồn dữ liệu hợp lệ; Playwright/browser hoặc Android automation chỉ khi phù hợp điều khoản nền tảng. Không vượt CAPTCHA, anti-bot hay hạn mức truy cập; không giả định API người bán hỗ trợ checkout người mua.
+- **Lộ trình nghiên cứu:** P0 theo dõi link sản phẩm + giá; P1 tính voucher và đánh giá deal; P2 cảnh báo qua companion/Telegram; P3 hỗ trợ chuẩn bị checkout có human approval. Kiểm thử với dữ liệu giả lập trước khi tương tác tài khoản thật.
+- **Liên kết:** #18 Function Factory, #26 Security/Approval Gate, #27 Mobile Companion, #28 Access Control.
+- **Ngày thêm:** 2026-11-10
+- **Trạng thái:** ý tưởng / backlog — chưa triển khai, chưa cam kết MVP.
