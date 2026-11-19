@@ -1,5 +1,10 @@
 # Task thực thi — giai đoạn code trên máy chính (Personal AI: Kafka + DRWF)
 
+> **Ưu tiên mới 2026-11-19:** làm Kafka friend companion trước với Qwen3.5-9B Q4;
+> DRWF Core tích hợp sau như harness. Xem [KAFKA_COMPANION_DESIGN.md](KAFKA_COMPANION_DESIGN.md).
+> Các task và thứ tự backend-first bên dưới là backlog/lộ trình trước quyết định này;
+> không dùng để chặn companion slice. Phần cứng hiện tại theo HARDWARE_PLAN.md.
+
 Ngày: 2026-09-26. Khung thiết kế đã xong (xem các file trong `docs/`). File này là
 danh sách task CÓ THỨ TỰ để thực thi khi lên máy chính. Làm tuần tự; mỗi task có
 tiêu chí "xong" (Definition of Done). Ràng buộc phần cứng: RTX 3050 4GB VRAM → dựa

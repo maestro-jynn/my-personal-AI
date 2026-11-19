@@ -1,6 +1,6 @@
 # PROJECT MASTER — Kafka (Personal AI + DRWF)
 
-**Tài liệu tổng hợp / điểm vào duy nhất.** Cập nhật: 2026-09-26.
+**Tài liệu tổng hợp / điểm vào duy nhất.** Cập nhật: 2026-11-19.
 Đọc file này trước; các mục trỏ tới tài liệu chi tiết trong cùng thư mục `docs/`.
 
 ---
@@ -106,7 +106,29 @@ Built-in KiroCrew (dev only) + bộ `mattpocock/skills` import (to-spec, to-tick
 **Nguyên tắc:** backend-first. Không khóa frontend/UI trước khi backend contracts, storage,
 security, access control, model routing và token/context budget đã ổn định.
 
-### Priority order (source of truth)
+
+### Ưu tiên thực thi mới — Kafka companion trước (2026-11-19)
+
+Quyết định mới của người dùng thay thứ tự thực thi hiện tại: xây và đánh giá
+**Kafka như friend companion AI trước**, sau đó mới tích hợp DRWF Core làm harness
+cho năng lực hành động. Không bắt companion hội thoại chờ toàn bộ P1–P11 hoàn tất.
+Danh sách P1–P11 bên dưới vẫn là roadmap kiến trúc đích, không phải điều kiện để bắt
+đầu companion slice.
+
+- **Model chính đã chọn:** Qwen3.5-9B, bản Q4; Ollama là serving baseline cần kiểm thử.
+- **Companion slice:** persona + text streaming → memory bền vững → voice theo lượt
+  nói + phát theo câu → ngắt lời/cancel; đo độ trễ và giữ vai bằng tiếng Việt.
+- **DRWF Core:** harness độc lập, tích hợp sau qua giao diện yêu cầu/trạng thái/kết quả;
+  không nằm trên đường phản hồi hội thoại thông thường.
+- **Tham chiếu Neuro-sama:** học persona và trải nghiệm voice real-time của backlog
+  #16; avatar, Twitch/game automation chưa thuộc slice đầu.
+- **Trạng thái:** định hướng và thiết kế; chưa xác minh Qwen9B/voice trên PC thực tế.
+  Cấu hình runtime cũ trong code/setup chưa được đổi chỉ bởi quyết định tài liệu này.
+
+Chi tiết nguồn, ranh giới và tiêu chí nghiệm thu:
+[Thiết kế Kafka Companion](KAFKA_COMPANION_DESIGN.md).
+
+### Roadmap kiến trúc đích P1–P11
 
 1. **Backend architecture core** — Core/Router/Scheduler/Worker Runtime, module/block
    boundaries, API contracts, source-of-truth.
@@ -135,8 +157,9 @@ security, access control, model routing và token/context budget đã ổn đị
 - **ĐÃ CÓ:** khung DRWF/verification, monorepo, tài liệu kiến trúc và backlog mở rộng.
 - **ĐANG THIẾT KẾ:** Kafka backend-first architecture, hardware/node topology,
   security/access-control, UI runtime/skin factory và mobile companion.
-- **BƯỚC THỰC THI TIẾP:** cập nhật architecture/hardware plan theo desktop main node +
-  G5 GE Linux worker, rồi triển khai vertical slice backend/node observability trước UI.
+- **BƯỚC THỰC THI TIẾP (2026-11-19):** Kafka companion C0 bằng Qwen3.5-9B Q4,
+  sau đó memory và voice real-time theo `KAFKA_COMPANION_DESIGN.md`. DRWF Core là
+  harness tích hợp sau; roadmap backend/node vẫn giữ cho năng lực hành động.
 
 
 ## 11. Chiến lược triển khai: Adopt → Adapt → Build
