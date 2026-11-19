@@ -1,6 +1,9 @@
-# Personal AI — Kafka + DRWF
+# Kafka — Personal AI + DRWF
 
-Hệ thống personal AI: **Kafka** (trợ lý giọng nói, Ollama local) làm gương mặt/giọng
+**Kafka** là tên thống nhất của toàn bộ dự án personal AI. Trong mã nguồn,
+`kafka-app` là lớp trợ lý hội thoại/giọng nói; **DRWF** là bộ điều phối đa-agent.
+
+Hệ thống gồm: **kafka-app** (trợ lý giọng nói, Ollama local) làm gương mặt/giọng
 nói + **DRWF** (orchestrator đa-agent deterministic) làm engine ra quyết định có kỷ luật.
 
 ## Bắt đầu từ đâu

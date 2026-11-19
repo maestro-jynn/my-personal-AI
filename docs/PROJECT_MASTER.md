@@ -1,4 +1,4 @@
-# PROJECT MASTER — Personal AI (Kafka + DRWF)
+# PROJECT MASTER — Kafka (Personal AI + DRWF)
 
 **Tài liệu tổng hợp / điểm vào duy nhất.** Cập nhật: 2026-09-26.
 Đọc file này trước; các mục trỏ tới tài liệu chi tiết trong cùng thư mục `docs/`.
@@ -7,7 +7,10 @@
 
 ## 1. Dự án là gì (một đoạn)
 
-Một hệ thống **personal AI** ghép hai project: **Kafka** (trợ lý giọng nói có tính
+**Tên thống nhất của toàn bộ dự án là Kafka.** `kafka-app` là lớp giao tiếp/persona;
+DRWF là engine điều phối đa-agent bên trong dự án.
+
+Một hệ thống **personal AI** ghép hai thành phần: **kafka-app** (trợ lý giọng nói có tính
 cách, chạy Ollama local — STT faster-whisper, TTS Piper) làm *gương mặt/giọng nói*, và
 **DRWF** (Deterministic multi-agent Workflow, pydantic contracts + gates) làm *engine ra
 quyết định có kỷ luật*. Bao quanh là ba lớp tái dùng: **memory** (nhớ dữ liệu người
@@ -130,7 +133,7 @@ security, access control, model routing và token/context budget đã ổn đị
 ### Trạng thái
 
 - **ĐÃ CÓ:** khung DRWF/verification, monorepo, tài liệu kiến trúc và backlog mở rộng.
-- **ĐANG THIẾT KẾ:** Silver Wolf backend-first architecture, hardware/node topology,
+- **ĐANG THIẾT KẾ:** Kafka backend-first architecture, hardware/node topology,
   security/access-control, UI runtime/skin factory và mobile companion.
 - **BƯỚC THỰC THI TIẾP:** cập nhật architecture/hardware plan theo desktop main node +
   G5 GE Linux worker, rồi triển khai vertical slice backend/node observability trước UI.
@@ -140,30 +143,30 @@ security, access control, model routing và token/context budget đã ổn đị
 
 **Quy tắc chung:** với mỗi hạng mục P1–P11, trước khi tự code phải khảo sát component/
 project hiện có. Ưu tiên theo thứ tự: **Adopt** (dùng gần nguyên bản) → **Adapt** (fork/
-wrapper/tune cho Silver Wolf) → **Build** (chỉ tự viết phần thật sự độc nhất).
+wrapper/tune cho Kafka) → **Build** (chỉ tự viết phần thật sự độc nhất).
 
 ### Mapping sơ bộ theo roadmap
 
 - **P1 Backend Core / P2 Node Runtime:** ưu tiên pattern Celery/Redis-style task queue,
   FastAPI worker API, Prometheus/OpenTelemetry health/metrics; không tự phát minh queue,
-  retry, heartbeat nếu thư viện chín đã đáp ứng. Silver Wolf chỉ tự viết scheduler policy,
+  retry, heartbeat nếu thư viện chín đã đáp ứng. Kafka chỉ tự viết scheduler policy,
   capability registry và contract riêng.
 - **P3 Storage:** dùng S3-compatible abstraction/SDK; MinIO/S3 làm object store khi cần,
   local filesystem cho hot data. Tránh tự viết object store/sync protocol.
 - **P4 Security:** nghiên cứu/adapt OpenSandbox, gVisor/Kata/Firecracker patterns,
   agent-sandbox reference implementations, secret broker, deny-by-default egress,
-  approval gate, audit/trace. Silver Wolf tự viết policy glue + security contract.
+  approval gate, audit/trace. Kafka tự viết policy glue + security contract.
 - **P5 Access Control:** ưu tiên OpenFGA/Zanzibar-style ReBAC cho relationship/resource
   authorization; cân nhắc OPA/Casbin cho attribute/policy cases. Không hardcode permission
   graph nếu engine chín đáp ứng.
 - **P6 Model Optimization:** giữ LiteLLM làm provider gateway/routing baseline; benchmark
   vLLM/Ollama/llama.cpp theo hardware thực tế. Chỉ tự viết task/model policy layer nếu
-  cần tối ưu mục tiêu Silver Wolf.
+  cần tối ưu mục tiêu Kafka.
 - **P7 Token/Context Optimization:** tận dụng LiteLLM compression/Headroom-style gateway,
   retrieval-on-demand, tool-output trimming và cache; reuse code repeat-reduction hiện có
   khi phù hợp. Chỉ build custom compressor nếu benchmark chứng minh cần.
 - **P8–P10 UI / Skin Factory:** ưu tiên mature component libraries, schema-driven UI,
-  animation/icon libraries và patch/diff/versioning primitives; Silver Wolf tự viết UI
+  animation/icon libraries và patch/diff/versioning primitives; Kafka tự viết UI
   Contract + Skin schema + selection-to-component mapping.
 - **P11 Mobile:** ưu tiên Flutter hoặc React Native/Expo tùy UI stack đã chọn; không viết
   native Android/iOS riêng nếu cross-platform framework đáp ứng.

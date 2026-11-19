@@ -6,7 +6,7 @@ không tự phát sinh.
 
 ---
 
-## 1. UI Runtime / Skin Factory cho Silver Wolf
+## 1. UI Runtime / Skin Factory cho Kafka
 
 - **Mục tiêu:** Tách frontend khỏi backend bằng một UI Contract/API ổn định. Backend chỉ
   phát state chuẩn hóa; UI Runtime chịu trách nhiệm render. Về lâu dài scale thành
@@ -409,14 +409,14 @@ thể — điểm tới hạn là "đủ để bắt tay làm", và đã đủ. 
 - **Ngày thêm:** 2026-10-01
 - **Trạng thái:** chưa bắt đầu
 
-## 24. Nghiên cứu UI icon hình động cho Silver Wolf
+## 24. Nghiên cứu UI icon hình động cho Kafka
 
-- **Mô tả:** Nghiên cứu cách dùng animated icons/motion icons cho UI Silver Wolf để
+- **Mô tả:** Nghiên cứu cách dùng animated icons/motion icons cho UI Kafka để
   tạo cảm giác coder/hacker sống động nhưng vẫn rõ trạng thái hệ thống và không gây
   rối mắt. Tập trung vào các icon có animation theo trạng thái như idle, hover,
   loading, running, success, warning, error và agent/tool activity.
 - **Phạm vi nghiên cứu:** thư viện animated icon, SVG/Lottie/CSS animation, hiệu năng,
-  khả năng theme theo phong cách Silver Wolf, accessibility/reduced-motion, và quy tắc
+  khả năng theme theo phong cách Kafka, accessibility/reduced-motion, và quy tắc
   khi nào icon được phép chuyển động.
 - **Liên kết:** mở rộng trực tiếp từ #1 (UI/UX) và #5 (morphicons). Chưa triển khai
   frontend ở giai đoạn hiện tại; chỉ nghiên cứu + ghi lại guideline/reference để dùng
@@ -426,7 +426,7 @@ thể — điểm tới hạn là "đủ để bắt tay làm", và đã đủ. 
 
 ## 25. Node Observability Blocks — Health / Spec / Processing Check
 
-- **Mô tả:** Thiết kế một lớp quan sát trạng thái cho mọi compute node của Silver Wolf
+- **Mô tả:** Thiết kế một lớp quan sát trạng thái cho mọi compute node của Kafka
   (G5 GE hiện tại và các node bổ sung sau này) theo đúng triết lý module/block: mỗi node
   phải expose các block trạng thái độc lập, dễ trace, dễ thay thế, dễ mở rộng.
 - **Ba block bắt buộc:**
@@ -452,9 +452,9 @@ thể — điểm tới hạn là "đủ để bắt tay làm", và đã đủ. 
 - **Ngày thêm:** 2026-10-05
 - **Trạng thái:** hàng chờ / chưa bắt đầu
 
-## 26. Security Architecture + Adversarial Self-Test for Silver Wolf
+## 26. Security Architecture + Adversarial Self-Test for Kafka
 
-- **Mục tiêu:** xây một security layer độc lập cho Silver Wolf, bám triết lý module/block,
+- **Mục tiêu:** xây một security layer độc lập cho Kafka, bám triết lý module/block,
   để dễ audit, trace, test, vá và mở rộng khi thêm node/tool/MCP/provider mới.
 - **Nguyên tắc:** không cho agent/runtime quyền rộng mặc định. Mỗi hành động phải đi qua
   capability/policy rõ ràng; secrets không nằm trong prompt/context/tool env nếu có thể tránh.
@@ -476,7 +476,7 @@ thể — điểm tới hạn là "đủ để bắt tay làm", và đã đủ. 
   8. **Node Security Posture:** mở rộng Node Observability (#25) với patch level, kernel,
      driver, exposed ports, service privileges và security drift.
 - **Adversarial Self-Test / Red-Team Harness:** tạo một bộ test có kiểm soát để tự tấn công
-  chính Silver Wolf trong môi trường do người dùng sở hữu/cho phép. Test ít nhất:
+  chính Kafka trong môi trường do người dùng sở hữu/cho phép. Test ít nhất:
   - direct / indirect prompt injection;
   - unauthorized tool use / excessive agency;
   - path traversal / unsafe file write;
@@ -496,7 +496,7 @@ thể — điểm tới hạn là "đủ để bắt tay làm", và đã đủ. 
   - auth/session/permission abuse có kiểm soát;
   - exploit validation đối với dependency/CVE đã biết trong môi trường thử nghiệm;
   - privilege-boundary testing giữa Core / Worker / MCP / tool / container;
-  - lateral-movement simulation giữa các node Silver Wolf;
+  - lateral-movement simulation giữa các node Kafka;
   - credential misuse simulation bằng token giả/credential canary;
   - persistence/detection exercise trong sandbox để kiểm tra khả năng phát hiện;
   - post-exploitation evidence collection để xác định blast radius thực tế.
@@ -515,13 +515,13 @@ thể — điểm tới hạn là "đủ để bắt tay làm", và đã đủ. 
 - **Ngày thêm:** 2026-10-05
 - **Trạng thái:** hàng chờ / cần research sâu trước khi triển khai
 
-## 27. Silver Wolf Mobile Companion — ứng dụng Android/iOS
+## 27. Kafka Mobile Companion — ứng dụng Android/iOS
 
 - **Mục tiêu:** phát triển một mobile companion app cài trực tiếp trên điện thoại để người
-  dùng tương tác với Silver Wolf mọi lúc mà không đưa backend nặng lên mobile. Điện thoại là
+  dùng tương tác với Kafka mọi lúc mà không đưa backend nặng lên mobile. Điện thoại là
   client/operator console; Desktop/worker nodes vẫn giữ compute, state và source of truth.
 - **Use cases chính:**
-  - chat/voice với Silver Wolf;
+  - chat/voice với Kafka;
   - xem Node Observability: health/spec/work, CPU/RAM/GPU/VRAM, queue, progress;
   - nhận push notification/cảnh báo;
   - approve/reject action nhạy cảm từ Approval Gate;
@@ -562,7 +562,7 @@ thể — điểm tới hạn là "đủ để bắt tay làm", và đã đủ. 
 
 ## 28. Access Control & Delegation — phân quyền theo tầng/module/capability
 
-- **Mục tiêu:** cho phép chia sẻ một phần năng lực của Silver Wolf cho người khác mà
+- **Mục tiêu:** cho phép chia sẻ một phần năng lực của Kafka cho người khác mà
   không mở toàn bộ hệ thống. Ví dụ: một người chỉ được dùng module chứng khoán thì chỉ
   thấy stock surface, dữ liệu và action được cấp; không thấy Core, node, file cá nhân,
   memory, secrets, admin UI hay module khác.
@@ -582,7 +582,7 @@ thể — điểm tới hạn là "đủ để bắt tay làm", và đã đủ. 
 - **Ví dụ Stock Guest:**
   - ALLOW: stock.query, stock.watchlist.read, stock.alert.create (trong workspace được share).
   - OPTIONAL: stock.paper_trade nếu owner bật.
-  - DENY: trade.real, SilverWolf.Core.*, node.*, files.private.*, memory.owner.*, secrets.*,
+  - DENY: trade.real, Kafka.Core.*, node.*, files.private.*, memory.owner.*, secrets.*,
     security.*, admin.*, shell.*, MCP không thuộc stock.
   - UI chỉ render các route/component được backend entitlement trả về; ẩn UI KHÔNG thay
     cho authorization ở backend.
@@ -590,7 +590,7 @@ thể — điểm tới hạn là "đủ để bắt tay làm", và đã đủ. 
   và Policy Decision Point (PDP) để đánh giá policy; policy administration/versioning nằm
   riêng. Mọi tool call/MCP call nhạy cảm phải đi qua PEP trước khi execution.
 - **Delegated App Surface:** có thể phát hành các "app surface" giới hạn như Stock App,
-  Legal App... dùng chung Silver Wolf backend nhưng mỗi app nhận token/audience/scope riêng,
+  Legal App... dùng chung Kafka backend nhưng mỗi app nhận token/audience/scope riêng,
   tránh cấp quyền vào root control plane.
 - **Session & token:** access token ngắn hạn, refresh/session có revoke, audience/module
   binding, scope claims; không dùng một admin token cho mọi client. Mobile/browser/device
@@ -614,10 +614,10 @@ thể — điểm tới hạn là "đủ để bắt tay làm", và đã đủ. 
 
 ## 29. AI Shopping Agent — săn sale Shopee / Lazada (human-approved purchase)
 
-- **Mục tiêu:** Module/skill của Silver Wolf theo dõi sản phẩm trên Shopee và Lazada, so sánh đúng biến thể/SKU, phát hiện deal thực, kiểm tra voucher và hỗ trợ chuẩn bị mua hàng **chỉ sau khi người dùng xác nhận**.
+- **Mục tiêu:** Module/skill của Kafka theo dõi sản phẩm trên Shopee và Lazada, so sánh đúng biến thể/SKU, phát hiện deal thực, kiểm tra voucher và hỗ trợ chuẩn bị mua hàng **chỉ sau khi người dùng xác nhận**.
 - **Chức năng:** Product Discovery; Price Tracking (lịch sử giá, cảnh báo tăng giá trước sale); Voucher Optimizer (điều kiện, trần giảm, phí ship, phương thức thanh toán); Deal Evaluator (uy tín shop, SKU, giá thực trả); Purchase Assistant (mở trang/chuẩn bị checkout khi được phép).
 - **Mức độ xác minh giá:** estimated (giá/voucher công khai) → conditional (đã kiểm tra điều kiện) → checkout-verified (tổng tiền hiển thị ở phiên thanh toán). Không khẳng định voucher cá nhân áp dụng nếu chưa kiểm chứng.
-- **Kiến trúc:** skill/module độc lập trong Function Factory (#18), adapter riêng cho từng nền tảng, scheduler + PostgreSQL lưu lịch sử, deterministic pricing engine; Silver Wolf intent router gọi module, workflow phức tạp đi qua DRWF/verification. Telegram/Web UI hoặc Mobile Companion (#27) nhận thông báo và approve.
+- **Kiến trúc:** skill/module độc lập trong Function Factory (#18), adapter riêng cho từng nền tảng, scheduler + PostgreSQL lưu lịch sử, deterministic pricing engine; Kafka intent router gọi module, workflow phức tạp đi qua DRWF/verification. Telegram/Web UI hoặc Mobile Companion (#27) nhận thông báo và approve.
 - **Approval gate:** mặc định read-only; không tự đặt hàng/thanh toán. Trước bước mua cần hiển thị chính xác sản phẩm/SKU/shop/số lượng/giá cuối/phí ship/voucher/địa chỉ giao hàng và yêu cầu xác nhận tường minh. Giá hoặc điều kiện thay đổi → xác nhận lại. Ghi audit trace, có cancel/kill switch; credentials tách khỏi LLM.
 - **Giới hạn tích hợp:** ưu tiên API được cấp phép và nguồn dữ liệu hợp lệ; Playwright/browser hoặc Android automation chỉ khi phù hợp điều khoản nền tảng. Không vượt CAPTCHA, anti-bot hay hạn mức truy cập; không giả định API người bán hỗ trợ checkout người mua.
 - **Lộ trình nghiên cứu:** P0 theo dõi link sản phẩm + giá; P1 tính voucher và đánh giá deal; P2 cảnh báo qua companion/Telegram; P3 hỗ trợ chuẩn bị checkout có human approval. Kiểm thử với dữ liệu giả lập trước khi tương tác tài khoản thật.

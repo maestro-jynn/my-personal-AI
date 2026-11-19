@@ -1,6 +1,6 @@
-# SILVER WOLF — MACHINE BOOTSTRAP RUNBOOK
+# KAFKA — MACHINE BOOTSTRAP RUNBOOK
 
-> Mục tiêu: runbook để người hoặc coding agent có thể dựng Silver Wolf từ phần cứng mới theo đúng thứ tự, có kiểm tra và dừng an toàn khi phát hiện sai lệch.
+> Mục tiêu: runbook để người hoặc coding agent có thể dựng Kafka từ phần cứng mới theo đúng thứ tự, có kiểm tra và dừng an toàn khi phát hiện sai lệch.
 >
 > Nguyên tắc: **idempotent, observable, deny-by-default, backend-first**. Không tự ý sửa BIOS/partition/xóa dữ liệu/format disk/cấp quyền admin rộng nếu chưa có xác nhận.
 
@@ -10,7 +10,7 @@
 
 > Cập nhật 2026-11-19: người dùng xác nhận đã mua MAIN theo cấu hình PCMarket.
 > Baseline phần cứng authoritative: [HARDWARE_PLAN.md](HARDWARE_PLAN.md).
-> Trạng thái sở hữu đã xác nhận; OS, driver và triển khai Silver Wolf chưa được
+> Trạng thái sở hữu đã xác nhận; OS, driver và triển khai Kafka chưa được
 > kiểm tra trên máy. Checklist bên dưới vẫn chưa hoàn tất.
 
 ### MAIN — Desktop
@@ -24,7 +24,7 @@
 - SSD: **NVMe 1TB**; model thực giao chờ kiểm kê.
 - Tản CPU: tản khí; các model linh kiện PCM đã đối chiếu được ghi tại HARDWARE_PLAN.md.
 - Cold/archive: WD Black 4TB.
-- Chạy: Silver Wolf Core, API, scheduler, model router, verification, DB, vector DB, active models, observability, UI sau này.
+- Chạy: Kafka Core, API, scheduler, model router, verification, DB, vector DB, active models, observability, UI sau này.
 
 ### WORKER-01 — G5 GE
 - Vai trò: Linux worker node.
@@ -253,7 +253,7 @@ Nếu fail: dừng vertical slice mới, sửa baseline trước.
 
 ---
 
-## 9. Stage H — Silver Wolf backend vertical slice
+## 9. Stage H — Kafka backend vertical slice
 
 Chỉ dựng tối thiểu:
 1. Core API.

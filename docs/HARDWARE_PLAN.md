@@ -1,4 +1,4 @@
-# Kế hoạch phần cứng — Silver Wolf
+# Kế hoạch phần cứng — Kafka
 
 Cập nhật: **2026-11-19**. Người dùng xác nhận **đã mua máy chính theo cấu hình
 PCMarket (PCM)** đã chọn. Ngày này là ngày xác nhận trong hội thoại, không phải
@@ -13,7 +13,7 @@ ngày mua trên hóa đơn. Cấu hình hiện tại dưới đây thay thế ph
   + RAM 32GB DDR5 + SSD NVMe 1TB + tản khí**.
 - Không phải RTX 5070; không phải bản RTX 5060 Ti 8GB.
 - Vai trò thiết kế: Control Plane, source of truth, AI local chính và gaming.
-- Mua máy không đồng nghĩa đã cài đặt/kiểm thử Silver Wolf; trạng thái triển khai,
+- Mua máy không đồng nghĩa đã cài đặt/kiểm thử Kafka; trạng thái triển khai,
   OS thực tế, driver và health check **chưa xác minh trên máy**.
 
 | Hạng mục | Cấu hình ghi nhận | Nguồn / mức xác nhận |
@@ -48,7 +48,7 @@ Bản gốc từng ghi Apacer NOX 16GB DDR5-5200 và Hiksemi Wave 512GB NVMe Gen
 
 ### Baseline vận hành sau khi mua MAIN
 
-1. MAIN có thể chạy Silver Wolf độc lập; chỉ dùng G5 làm worker khi bootstrap và
+1. MAIN có thể chạy Kafka độc lập; chỉ dùng G5 làm worker khi bootstrap và
    kiểm tra kết nối thành công.
 2. Control/policy/merge authority và dữ liệu authoritative ở MAIN. Worker không giữ
    bản dữ liệu duy nhất.

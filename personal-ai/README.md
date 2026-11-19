@@ -1,6 +1,9 @@
-# Personal AI — Kafka + DRWF
+# Kafka — Personal AI + DRWF
 
-Monorepo cho hệ thống personal AI: **Kafka** (trợ lý giọng nói, Ollama local) +
+Monorepo của dự án **Kafka**. `packages/kafka-app` là lớp giao tiếp/persona;
+`packages/drwf` là bộ điều phối đa-agent.
+
+Hệ thống personal AI gồm: **kafka-app** (trợ lý giọng nói, Ollama local) +
 **DRWF** (orchestrator đa-agent deterministic). Xem kiến trúc tổng thể trong
 `../docs/ARCHITECTURE_PAPER.md`.
 
