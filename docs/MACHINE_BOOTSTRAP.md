@@ -8,30 +8,40 @@
 
 ## 0. Baseline topology
 
+> Cập nhật 2026-11-19: người dùng xác nhận đã mua MAIN theo cấu hình PCMarket.
+> Baseline phần cứng authoritative: [HARDWARE_PLAN.md](HARDWARE_PLAN.md).
+> Trạng thái sở hữu đã xác nhận; OS, driver và triển khai Silver Wolf chưa được
+> kiểm tra trên máy. Checklist bên dưới vẫn chưa hoàn tất.
+
 ### MAIN — Desktop
 - Vai trò: Control Plane + source of truth + heavy AI + gaming.
-- OS: Windows 11 Pro.
-- Linux runtime: WSL2 + Ubuntu LTS.
-- GPU mục tiêu: NVIDIA RTX 5070 12GB.
-- RAM mục tiêu: 32–64GB.
-- SSD mục tiêu: NVMe 1–2TB.
+- OS dự kiến: Windows 11 Pro (chưa xác minh bản cài thực tế).
+- Linux runtime dự kiến: WSL2 + Ubuntu LTS (chưa xác nhận đã cài).
+- Trạng thái: đã mua tại PCMarket (PCM), xác nhận ngày 2026-11-19.
+- CPU: AMD Ryzen 7 7800X3D.
+- GPU: NVIDIA RTX 5060 Ti **16GB**.
+- RAM: **32GB DDR5**; model, bus và số thanh thực giao chờ kiểm kê.
+- SSD: **NVMe 1TB**; model thực giao chờ kiểm kê.
+- Tản CPU: tản khí; các model linh kiện PCM đã đối chiếu được ghi tại HARDWARE_PLAN.md.
 - Cold/archive: WD Black 4TB.
 - Chạy: Silver Wolf Core, API, scheduler, model router, verification, DB, vector DB, active models, observability, UI sau này.
 
 ### WORKER-01 — G5 GE
 - Vai trò: Linux worker node.
-- OS: Ubuntu LTS native.
+- OS dự kiến: Ubuntu LTS native (chưa xác nhận đã cài).
 - CPU: i5-12500H.
 - RAM: 16GB.
 - GPU: RTX 3050 Laptop 4GB.
 - SSD: 512GB.
 - Chạy: worker runtime, Docker jobs, build/test, OCR/embedding nhẹ, background agents, auxiliary CUDA jobs.
 
+> G5 được phân vai WORKER-01 trong thiết kế; chưa xác nhận worker runtime đang chạy.
+
 ### Invariant
 - MAIN có thể chạy độc lập khi WORKER-01 offline.
 - Worker không giữ bản dữ liệu duy nhất.
 - Merge authority / policy authority / secrets root không rời MAIN.
-- Không coi RTX 5070 + RTX 3050 như một GPU hợp nhất.
+- Không coi RTX 5060 Ti + RTX 3050 như một GPU hợp nhất.
 
 ---
 
@@ -122,7 +132,7 @@ python3 --version
 
 DoD:
 - Ubuntu chạy WSL2.
-- `nvidia-smi` trong WSL thấy RTX 5070.
+- `nvidia-smi` trong WSL thấy RTX 5060 Ti.
 - Không cài Linux NVIDIA driver riêng bên trong WSL nếu tài liệu NVIDIA không yêu cầu; dùng driver host-supported WSL.
 
 ---
@@ -386,7 +396,7 @@ Chỉ benchmark sau khi backend stable:
 - gaming mode
 
 Gaming mode:
-- RTX 5070 reserved cho game
+- RTX 5060 Ti reserved cho game
 - heavy AI offload/queue/cloud
 - G5 nhận background jobs phù hợp
 
@@ -431,7 +441,7 @@ Frontend không được trở thành source of truth.
 MAIN:
 - [ ] Windows 11 Pro healthy
 - [ ] WSL2 Ubuntu healthy
-- [ ] RTX 5070 visible in WSL
+- [ ] RTX 5060 Ti visible in WSL
 - [ ] repo/tests healthy
 - [ ] Core API healthy
 - [ ] DB/storage healthy
