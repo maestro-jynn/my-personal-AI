@@ -183,3 +183,11 @@ Test companion riêng trước, rồi đo lại khi game đang chạy.
 
 Nghiên cứu này không cài model, không chạy mic/GPU và không đánh dấu milestone đã
 hoàn thành. Bước thực thi đầu tiên là C0 trên code kafka-app hiện có.
+
+## 10. Nghiên cứu fine-tune persona bổ sung (2026-11-19)
+
+Có các pipeline thực sự train tính cách/nhập vai và chat riêng. Không kết luận dữ
+liệu cá nhân quá ít trước khi kiểm kê; cũng không suy việc chạy9BQ4vừa16GB thành
+train9Bvừa16GB. Xem [Companion Training Research](COMPANION_TRAINING_RESEARCH.md)
+cho nguồn, giới hạn tài nguyên và cách chuẩn bị target phản hồi của Kafka.
+Đây là nhánh nghiên cứu, không đổi model serving đã chọn hoặc tự bắt đầu training.
