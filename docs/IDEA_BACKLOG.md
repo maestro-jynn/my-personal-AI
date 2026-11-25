@@ -624,3 +624,16 @@ thể — điểm tới hạn là "đủ để bắt tay làm", và đã đủ. 
 - **Liên kết:** #18 Function Factory, #26 Security/Approval Gate, #27 Mobile Companion, #28 Access Control.
 - **Ngày thêm:** 2026-11-10
 - **Trạng thái:** ý tưởng / backlog — chưa triển khai, chưa cam kết MVP.
+
+## 30. Companion học dần và phân tích đặc trưng từ hành vi — bản nháp
+
+- **Nguồn:** người dùng đề xuất “nuôi AI như pet”, hỏi hiệu quả học theo giai đoạn và mô hình phân tích dựa trên hành vi/logic hoạt động; yêu cầu lưu bản nháp vào Git ngày 2026-11-25.
+- **Mục tiêu:** Kafka nhớ và thích nghi với người dùng, giữ persona; có báo cáo phân tích quan sát → giả thuyết → phản ví dụ → kiểm tra tình huống mới.
+- **Hướng nghiên cứu:** tách nhận diện chủ / memory / persona training / kỹ năng; thử curriculum theo giai đoạn so với xen kẽ bài học dưới cùng điều kiện. Chưa có bằng chứng nhận mặt trước giúp tăng năng lực tổng quát.
+- **Analyzer:** cân nhắc phân tích chính Kafka, nhân vật tham chiếu hoặc sở thích tương tác của người dùng; scope đầu tiên chưa chốt. PoC đề xuất là đọc log Kafka có provenance, không tự biến suy luận thành fact.
+- **Reference:** ToMnet, AutoToM, InCharacter, Self-Refine; Persona Vectors hoãn sau. Học có chọn lọc từ Biscuit/OpenCharacterTraining/Neuro/AI Buddy, không cài cả bốn app.
+- **Ranh giới:** giữ companion-first, Qwen3.5-9B Q4/Python/Ollama; không tự fine-tune hay đổi runtime. Đánh giá bằng tình huống chưa thấy và kết quả trước/sau, không đặt ngưỡng số mẫu hoặc phần trăm cải thiện khi chưa đo.
+- **Chi tiết:** [Companion Ideas Draft](COMPANION_IDEAS_DRAFT.md).
+- **Liên kết:** #16 voice companion, #19 persona/memory; [thiết kế hiện tại](KAFKA_COMPANION_DESIGN.md), [nghiên cứu training](COMPANION_TRAINING_RESEARCH.md).
+- **Ngày thêm:** 2026-11-25.
+- **Trạng thái:** DRAFT / idea — chưa triển khai, chưa benchmark.

@@ -1,6 +1,6 @@
 # PROJECT MASTER — Kafka (Personal AI + DRWF)
 
-**Tài liệu tổng hợp / điểm vào duy nhất.** Cập nhật: 2026-11-19.
+**Tài liệu tổng hợp / điểm vào duy nhất.** Cập nhật: 2026-11-25.
 Đọc file này trước; các mục trỏ tới tài liệu chi tiết trong cùng thư mục `docs/`.
 
 ---
@@ -85,7 +85,7 @@ Task thực thi có thứ tự: **`EXECUTION_TASKS.md`**.
 - **Tối ưu Local AI** — theo ROI: quantization → serving → KV cache → speculative.
   → **`LOCAL_AI_OPTIMIZATION.md`**.
 
-## 8. Kho ý tưởng (21 mục) — xem `IDEA_BACKLOG.md`
+## 8. Kho ý tưởng (30 mục) — xem `IDEA_BACKLOG.md`
 
 Nhóm chính:
 - **Voice:** PhoWhisper (nghe #15), VibeVoice (nói #4), luồng real-time kiểu Neuro (#16),
@@ -127,6 +127,9 @@ Danh sách P1–P11 bên dưới vẫn là roadmap kiến trúc đích, không p
 
 Chi tiết nguồn, ranh giới và tiêu chí nghiệm thu:
 [Thiết kế Kafka Companion](KAFKA_COMPANION_DESIGN.md).
+
+Bản nháp nghiên cứu học dần và phân tích đặc trưng từ hành vi:
+[Companion Ideas Draft](COMPANION_IDEAS_DRAFT.md) — backlog #30, chưa triển khai.
 
 ### Roadmap kiến trúc đích P1–P11
 

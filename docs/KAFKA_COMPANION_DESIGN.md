@@ -191,3 +191,14 @@ liệu cá nhân quá ít trước khi kiểm kê; cũng không suy việc chạ
 train9Bvừa16GB. Xem [Companion Training Research](COMPANION_TRAINING_RESEARCH.md)
 cho nguồn, giới hạn tài nguyên và cách chuẩn bị target phản hồi của Kafka.
 Đây là nhánh nghiên cứu, không đổi model serving đã chọn hoặc tự bắt đầu training.
+
+## 11. Bản nháp companion học dần và phân tích hành vi (2026-11-25)
+
+Ý tưởng bổ sung: nghiên cứu cách hướng dẫn Kafka theo giai đoạn và lớp phân tích
+đặc trưng/quy tắc hành vi từ các tương tác có bằng chứng. Tách nhận diện chủ, memory,
+persona training và kỹ năng; nhận mặt không được coi là bước làm tăng trí tuệ nền.
+
+Xem [Companion Ideas Draft](COMPANION_IDEAS_DRAFT.md) và backlog #30 cho giả thuyết
+curriculum, các hướng ToMnet/AutoToM/InCharacter/Self-Refine, đề xuất PoC đọc log và
+tiêu chí kiểm tra ở tình huống mới. Đây là bản nháp nghiên cứu, không thay mốc C0–C4
+hoặc quyết định model serving; chưa bật tính năng hay bắt đầu training.
