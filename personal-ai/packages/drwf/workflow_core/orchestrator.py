@@ -482,6 +482,11 @@ def compute_merge_decision(
     checker_result: CheckerResult,
     implementer_ids: set[str],
     logger: DecisionLogger,
+    *,
+    review_receipt=None,
+    require_trusted_review: bool = False,
+    review_risk: str = "LOW",
+    calibrated_strategy_pairs=frozenset(),
 ) -> dict:
     """CheckerResult schema KHONG co field 'passed' - khong the 'tin nham'
     duoc vi field do khong ton tai. Merge duoc tinh tu 3 dieu kien:
@@ -492,11 +497,31 @@ def compute_merge_decision(
     """
     reasons: list[str] = []
 
-    if checker_result.reviewer_id in implementer_ids:
-        reasons.append(
-            f"reviewer_id '{checker_result.reviewer_id}' trung voi implementer - "
-            f"vi pham quy tac worker khong duoc tu duyet"
-        )
+    # In enforced mode, model-returned reviewer_id is never an authority.
+    if require_trusted_review or review_receipt is not None:
+        from workflow_core.verification_policy import Risk, evaluate_receipt
+
+        try:
+            risk = Risk(review_risk.upper())
+            independent, failures = evaluate_receipt(
+                review_receipt, risk=risk,
+                calibrated_strategy_pairs=frozenset(calibrated_strategy_pairs),
+            )
+        except (ValueError, AttributeError, TypeError) as exc:
+            independent, failures = False, ("INVALID_REVIEW_POLICY: " + str(exc),)
+        if not independent:
+            reasons.extend("REVIEW_INDEPENDENCE: " + f for f in failures)
+        logger.log("trusted_review_evaluated", risk=review_risk,
+                   approved=independent, failures=failures)
+    else:
+        # Transitional compatibility ONLY: this is not reviewer attestation.
+        logger.log("legacy_reviewer_identity_not_attested",
+                   model_claimed_reviewer_id=checker_result.reviewer_id)
+        if checker_result.reviewer_id in implementer_ids:
+            reasons.append(
+                f"reviewer_id '{checker_result.reviewer_id}' trung voi implementer - "
+                f"vi pham quy tac worker khong duoc tu duyet"
+            )
 
     # fix lo hong test_evidence: khong tin so lieu LLM tu khai. Chi so lieu co
     # provenance 'verified' (orchestrator tu chay test) moi duoc dung de merge.
@@ -564,6 +589,11 @@ def checking_gate(
     logger: DecisionLogger,
     client=None,
     test_runner=None,
+    *,
+    review_receipt=None,
+    require_trusted_review: bool = False,
+    review_risk: str = "LOW",
+    calibrated_strategy_pairs=frozenset(),
 ) -> dict:
     ok, raw_result = _run_stage("checker", call_checker, logger,
                                 artifact, conclusion.model_dump(), logger, client)
@@ -579,7 +609,13 @@ def checking_gate(
     if verified is not None:
         result = result.model_copy(update={"test_evidence": verified})
 
-    return compute_merge_decision(result, implementer_ids, logger)
+    return compute_merge_decision(
+        result, implementer_ids, logger,
+        review_receipt=review_receipt,
+        require_trusted_review=require_trusted_review,
+        review_risk=review_risk,
+        calibrated_strategy_pairs=calibrated_strategy_pairs,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -587,7 +623,10 @@ def checking_gate(
 # ---------------------------------------------------------------------------
 
 def run_pipeline(spec: dict, logger: DecisionLogger | None = None,
-                 client=None, test_runner=None) -> dict:
+                 client=None, test_runner=None, *,
+                 review_receipt=None, require_trusted_review: bool = False,
+                 review_risk: str = "LOW",
+                 calibrated_strategy_pairs=frozenset()) -> dict:
     """Chay toan bo pipeline end-to-end:
     debate -> plan_gate -> chia module -> preflight_gate -> worker implement
     -> checking_gate -> merge / blocked.
@@ -681,8 +720,14 @@ def run_pipeline(spec: dict, logger: DecisionLogger | None = None,
 
     # 4) Checker doc lap duyet toan bo artifact, merge duoc tu tinh
     merged_artifact = {"modules": artifacts}
-    check = checking_gate(merged_artifact, conclusion, implementer_ids, logger,
-                          client, test_runner)
+    check = checking_gate(
+        merged_artifact, conclusion, implementer_ids, logger,
+        client, test_runner,
+        review_receipt=review_receipt,
+        require_trusted_review=require_trusted_review,
+        review_risk=review_risk,
+        calibrated_strategy_pairs=calibrated_strategy_pairs,
+    )
     result = {"status": check["decision"], "run_id": logger.run_id, "conclusion": conclusion_dict}
     if "reasons" in check:
         result["reasons"] = check["reasons"]

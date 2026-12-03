@@ -379,6 +379,7 @@ def test_cli_client_mock(monkeypatch):
 
     monkeypatch.setattr(subprocess, "run", fake_run)
     monkeypatch.setenv("DRWF_CLI_CMD", "codex exec --json")
+    monkeypatch.setattr("workflow_core.agent_adapter.shutil.which", lambda _: "/usr/bin/codex")
 
     client = _CliClient()
     out = client.complete("hello")
@@ -399,6 +400,7 @@ def test_cli_client_raises_on_nonzero(monkeypatch):
 
     monkeypatch.setattr(subprocess, "run", fake_run)
     monkeypatch.setenv("DRWF_CLI_CMD", "codex")
+    monkeypatch.setattr("workflow_core.agent_adapter.shutil.which", lambda _: "/usr/bin/codex")
 
     client = _CliClient()
     with pytest.raises(AgentUnavailableError):

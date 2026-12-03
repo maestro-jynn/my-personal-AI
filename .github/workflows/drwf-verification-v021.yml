@@ -1,0 +1,30 @@
+name: DRWF Verification v0.2.1 (research)
+
+on:
+  push:
+    branches:
+      - research/verification-v021-gates
+  pull_request:
+    paths:
+      - 'personal-ai/packages/drwf/**'
+      - '.github/workflows/drwf-verification-v021.yml'
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: personal-ai/packages/drwf
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install package + test dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Run integration and regression tests
+        run: python -m pytest -q
+      - name: Compile policy and orchestrator
+        run: python -m compileall -q workflow_core
