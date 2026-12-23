@@ -1,6 +1,6 @@
 # Kafka Companion — model chính và hội thoại real-time
 
-Ngày: 2026-11-19. Trạng thái: thiết kế và khảo sát khả thi; chưa benchmark trên PC.
+Ngày khởi tạo: 2026-11-19. Cập nhật quy trình: 2026-12-23. Trạng thái: thiết kế và khảo sát khả thi; chưa benchmark trên PC.
 Quyết định của người dùng: làm Kafka friend companion trước; DRWF Core là harness
 tích hợp sau. Tài liệu này ưu tiên hơn thứ tự backend-first cũ cho companion slice.
 
@@ -126,37 +126,143 @@ kiểm echo và false interruption, không chỉ thêm VAD là xong.
 - PC chạy độc lập trước. Laptop là tùy chọn sau đo; không cần phân tán mic/STT/TTS
   qua LAN ở lần đầu vì thêm network latency và việc vận hành.
 
-## 7. Thứ tự triển khai và tiêu chí nghiệm thu
+## 7. Quy trình phát triển theo phase
 
-### C0 — Companion bằng chữ
-Đồng bộ cấu hình Qwen9B, adapter/model health check, stream phản hồi, tách reasoning,
-persona và context budget. Chạy hội thoại tiếng Việt nhiều lượt; kiểm giữ vai,
-cách xưng hô, hiểu lại khi sửa ý; ghi model/quant/backend/prompt version.
-Không cần DRWF, avatar hoặc API cloud để nghiệm thu C0.
+Thứ tự đã chốt: **persona và quy ước → memory → chat chữ ổn định → đánh giá companion → chủ động → đánh giá companion → voice → đánh giá companion → DRWF**.
 
-### C1 — Trí nhớ xuyên phiên
-Lưu thông tin đã xác nhận, có nguồn và scope; đọc lại sau restart, cập nhật/xóa khi
-người dùng yêu cầu. Không tự bịa “ký ức” chỉ vì model vừa nói ra. Lỗi memory không
-được làm mất khả năng trò chuyện. Chỉ lấy context liên quan, không nhồi toàn bộ lịch sử.
+Mỗi phase tạo một năng lực riêng, có goal và cổng nghiệm thu. Có thể chạy kiểm tra nhỏ trong lúc phát triển; chỉ mở phase tiếp theo khi cổng tương ứng đạt. Các tham chiếu bên dưới là nguồn để học pattern hoặc phương pháp đánh giá, không phải dependency bắt buộc hay bằng chứng rằng Kafka đã có năng lực đó.
 
-### C2 — Voice theo lượt tự nhiên
-Mic/VAD/STT → LLM stream → TTS theo câu. Thử im lặng, tiếng Việt có dấu/tên riêng,
-câu ngắn/dài, tiếng nền; giữ text mode nếu mic/STT/TTS không sẵn sàng.
+### Phase 0 — Persona và quy ước hội thoại
 
-### C3 — Ngắt lời và hủy
-Thử ngắt ở các thời điểm LLM đang sinh, TTS đang tạo và audio đang phát; xác nhận
-không có audio cũ sống lại, không có hai phản hồi tranh nhau, và history phản ánh
-đúng phần hội thoại. Kiểm echo/false barge-in riêng.
+**Goal:** định nghĩa Kafka nói chuyện như thế nào và hành xử ra sao trước khi thêm memory hay voice.
 
-### C4 — Đánh giá companion rồi nối năng lực
-Đánh giá persona, memory, độ trễ và cảm giác hội thoại với người dùng. Chỉ sau đó
-thêm chủ động bắt chuyện theo opt-in/cooldown, vision nếu có nhu cầu thực tế và
-DRWF bridge. Không cho mọi lượt chat đi qua debate/verification.
+**Nội dung áp dụng:**
+- Tách persona cốt lõi (bản sắc, giọng điệu, ranh giới) khỏi quy ước hội thoại (xưng hô, độ dài, lúc hỏi lại, cách bất đồng, cách thừa nhận chưa biết).
+- Lưu thành cấu hình có phiên bản; thay đổi phải xem lại được và rollback được.
+- Tạo tập tình huống tiếng Việt ban đầu: chào hỏi, sửa ý, thiếu dữ kiện, bất đồng, lỗi nhớ, cảm xúc mạnh và yêu cầu ngoài giới hạn.
 
-Đo: end-of-speech → first text, end-of-speech → first audible reply, thời gian hủy,
-STT/TTS real-time factor, p50/p95, cold/warm latency, peak RAM/VRAM, persona/memory
-failures. Phân biệt mục tiêu UX với số đã đo; chưa có cam kết milliseconds/FPS.
-Test companion riêng trước, rồi đo lại khi game đang chạy.
+**Cổng nghiệm thu:** persona và quy ước được viết rõ, không mâu thuẫn; có thể dùng cùng một bộ tình huống để so sánh các bản prompt/model.
+
+**Nguồn tham khảo:** [OpenCharacterTraining](https://github.com/maiush/OpenCharacterTraining) cho cách mô tả constitution/persona; [Mirrai](https://github.com/Ch1rpys/Mirrai) cho persona nhiều lớp rút từ hội thoại. Kafka giữ persona cốt lõi riêng, không sao chép persona của người trong chat log.
+
+### Phase 1 — Memory và ranh giới lưu trữ
+
+**Goal:** Kafka giữ được thông tin qua nhiều phiên, đồng thời cho biết thông tin đến từ đâu và cho phép người dùng sửa/xóa.
+
+**Nội dung áp dụng:**
+- Phân loại memory: facts, sở thích, sự kiện, kế hoạch/lời hứa, quan hệ và ranh giới.
+- Gắn nguồn, thời điểm, scope, độ tin cậy và trạng thái (active/superseded/deleted).
+- Tách logic các kho: persona/config Kafka; quy ước; memory về người dùng; transcript hội thoại. Có thể cùng một database, nhưng dùng bảng/namespace và quyền sửa riêng.
+- Lịch sử chat là nguồn để trích memory; không nhồi toàn bộ transcript vào mọi lượt.
+- Mọi thao tác ghi, cập nhật, quên và retrieval cần log/audit phù hợp.
+
+**Cổng nghiệm thu:** memory còn đúng sau restart; fact cũ được thay thế đúng; Kafka không tự khẳng định điều không có nguồn; người dùng sửa/xóa được; lỗi memory không làm hỏng chat.
+
+**Nguồn tham khảo:** [Mem0 paper](https://arxiv.org/abs/2504.19413) và [Letta memory](https://docs.letta.com/v1-sdk/memory/context-hierarchy) cho tổ chức/external memory; [LongMemEval](https://arxiv.org/abs/2410.10813) cho extraction, suy luận qua phiên, thời gian, cập nhật kiến thức và abstention.
+
+### Phase 2 — Chat chữ ổn định
+
+**Goal:** tạo vòng hội thoại text nhiều lượt ổn định bằng model, persona, quy ước và memory đã định nghĩa.
+
+**Nội dung áp dụng:**
+- Hoàn thiện conversation runtime, context assembly, giới hạn context và model adapter.
+- Phản hồi text streaming; tách nội dung được phép hiển thị khỏi reasoning nội bộ.
+- Lưu history của lượt hiện tại chính xác; khi người dùng sửa ý, đưa phần sửa vào trạng thái hội thoại.
+- Dùng model/config đã chọn làm baseline; ghi revision, quant, backend và prompt version.
+- Chưa đưa DRWF vào đường chat thường ngày.
+
+**Cổng nghiệm thu:** nhiều lượt tiếng Việt không mất persona; phản hồi ngắn gọn đúng quy ước; model nói rõ khi không biết; memory được dùng khi có ích và không bị lạm dụng.
+
+**Nguồn tham khảo:** kiến trúc companion của [AIRI](https://github.com/moeru-ai/airi); đánh giá persona dài hạn qua [PERMA](https://arxiv.org/abs/2603.23231).
+
+### Phase 3 — Đánh giá companion: chat và memory
+
+**Goal:** xác nhận Kafka có hành xử như companion mong muốn qua nhiều phiên, không chỉ trả lời tốt trên vài prompt demo.
+
+**Nội dung áp dụng:**
+- Chạy bộ tình huống tiếng Việt cố định trên nhiều phiên, gồm sửa sai, thay đổi sở thích, mâu thuẫn dữ kiện và trường hợp không có memory.
+- Chấm riêng persona fidelity, factual memory, temporal update, khả năng abstain, độ tự nhiên và regression.
+- Đo cả việc nhớ thiếu lẫn việc dùng memory quá mức; giữ transcript/metadata cần thiết để tái lập.
+- Không dùng tập đánh giá để tune prompt hoặc memory policy.
+
+**Cổng nghiệm thu:** đạt ngưỡng định trước cho persona, memory và hồi quy; chưa đạt thì quay lại Phase 0–2 theo loại lỗi.
+
+**Nguồn tham khảo:** [LongMemEval](https://arxiv.org/abs/2410.10813), [PERMA](https://arxiv.org/abs/2603.23231), và [OP-Bench](https://arxiv.org/abs/2601.13722) về over-personalization: memory không liên quan, lặp lại và xu hướng chiều người dùng.
+
+### Phase 4 — Chủ động có kiểm soát
+
+**Goal:** Kafka có thể gợi chuyện hoặc nhắc việc phù hợp, trong phạm vi người dùng cho phép.
+
+**Nội dung áp dụng:**
+- Tạo scheduler/trigger đọc các kế hoạch hoặc lời hứa đã xác nhận.
+- Có opt-in, quiet hours, cooldown, giới hạn tần suất, lý do gửi và nút tắt.
+- Trước khi gửi, kiểm tra relevance, freshness, scope và trạng thái hoàn thành/hủy.
+- Không tự suy từ im lặng rằng người dùng muốn được nhắn; không tự thực hiện hành động ngoài quyền.
+
+**Cổng nghiệm thu:** người dùng kiểm soát được; không nhắc sự kiện cũ/sai; tần suất nằm trong giới hạn; có thể giải thích nguồn của lời nhắc.
+
+**Nguồn tham khảo:** [Opencrush](https://github.com/heloraai/Opencrush) cho companion có hoạt động nền; [Mirrai](https://github.com/Ch1rpys/Mirrai) cho chủ động có opt-in/quiet period. Chỉ áp dụng pattern phù hợp, không lấy các tuyên bố sản phẩm làm kết quả đã kiểm chứng.
+
+### Phase 5 — Đánh giá companion: chủ động
+
+**Goal:** kiểm tra Kafka có chủ động đúng lúc và hữu ích mà không trở nên phiền hoặc xâm lấn.
+
+**Nội dung áp dụng:**
+- Đánh giá relevance, độ mới, tần suất, thời điểm, tôn trọng quiet hours và khả năng tắt.
+- Đưa vào tình huống memory sai/cũ, kế hoạch đã xong, người dùng không phản hồi và người dùng từ chối lời nhắc.
+- So sánh chế độ chủ động bật/tắt; báo cáo cả lợi ích lẫn số lần gây phiền.
+
+**Cổng nghiệm thu:** lời nhắc hữu ích theo tiêu chí định trước, không vi phạm cài đặt và không dựa trên suy diễn yếu.
+
+**Nguồn tham khảo:** [OP-Bench](https://arxiv.org/abs/2601.13722) để kiểm soát personalization không phù hợp; [PERMA](https://arxiv.org/abs/2603.23231) cho sở thích hình thành theo thời gian.
+
+### Phase 6 — Voice
+
+**Goal:** đưa companion đã ổn định bằng chữ sang voice, giữ turn-taking và persona qua lời nói.
+
+**Nội dung áp dụng:**
+- Mic/VAD → STT → conversation runtime → LLM stream → chia câu → TTS → playback.
+- Stream TTS theo câu; cho phép mic tiếp tục nghe trong khi Kafka nói.
+- Khi người dùng ngắt: dừng playback, hủy LLM/TTS đang chạy, bỏ output trễ theo turn ID và chỉ lưu phần đã phát.
+- Giữ text mode khi thiết bị hoặc voice component lỗi.
+- Đo STT, time-to-first-text/audio, p50/p95, cancellation, echo và tài nguyên máy.
+
+**Cổng nghiệm thu:** không phát lại câu cũ sau cancel; không có hai lượt tranh nhau; hội thoại có thể tiếp tục từ đúng phần người dùng đã nghe; chất lượng tiếng Việt và độ trễ đạt ngưỡng đã chốt.
+
+**Nguồn tham khảo:** [Local Voice Assistant](https://github.com/ThePrakashV/local-voice-assistant) cho faster-whisper → Ollama → Piper, TTS theo câu và dashboard; [whisper-loop](https://github.com/aryeo0908/whisper-loop) cho cancel/barge-in; [Pipecat](https://docs.pipecat.ai/overview/introduction) nếu sau này cần framework transport/voice đa nền tảng.
+
+### Phase 7 — Đánh giá companion: voice và trải nghiệm tổng thể
+
+**Goal:** xác nhận voice làm Kafka có cảm giác đồng hành hơn mà vẫn giữ persona, memory và quyền kiểm soát.
+
+**Nội dung áp dụng:**
+- Chấm nội dung và cách nói riêng: câu chữ, nhịp, cách ngắt câu, giọng TTS.
+- Kiểm tra nghe nhầm tiếng Việt, tên riêng, tiếng nền, im lặng, chen lời và hội thoại dài.
+- So sánh cùng tình huống ở text và voice; phát hiện persona drift, memory mismatch và lỗi turn history.
+- Chạy lại khi model, STT/TTS, prompt hoặc memory policy đổi đáng kể.
+
+**Cổng nghiệm thu:** voice không làm suy giảm đáng kể persona, grounding và sự tự nhiên; đạt giới hạn latency/tài nguyên của máy chính.
+
+**Nguồn tham khảo:** [Kafka Companion Design](KAFKA_COMPANION_DESIGN.md), [AIRI](https://github.com/moeru-ai/airi), và pipeline/metrics từ [Local Voice Assistant](https://github.com/ThePrakashV/local-voice-assistant).
+
+### Phase 8 — Nối DRWF và mở rộng năng lực
+
+**Goal:** cho Kafka giao tác vụ có hành động/rủi ro/kiểm chứng sang DRWF mà không kéo workflow nặng vào mọi cuộc trò chuyện.
+
+**Nội dung áp dụng:** intent routing, quyền/capability, trạng thái job, tiến độ, kết quả có evidence và đường trả kết quả về persona Kafka. Tác vụ gửi email, sửa file hoặc thao tác bên ngoài phải theo approval/security gate hiện có.
+
+**Cổng nghiệm thu:** chat thường không bị chậm bởi DRWF; kết quả hành động có trace và có thể kiểm chứng; quyền bị giới hạn theo task.
+
+**Nguồn tham khảo:** [DRWF README](../personal-ai/packages/drwf/README.md), [Verification Layer](SPEC_verification-layer.md), và nguyên tắc companion-first trong [Project Master](PROJECT_MASTER.md).
+
+## 8. Đánh giá xuyên phase và quy tắc dữ liệu
+
+- Dùng các tập evaluation tách khỏi dữ liệu tune; lưu version của model, quant, prompt, memory snapshot, runtime và dataset.
+- Mỗi cổng có metric thô và tiêu chí pass/fail định trước; giữ kết quả trước/sau để kiểm tra hồi quy.
+- Persona/config Kafka, memory về người dùng, transcript, proactive policy và voice configuration có vòng đời riêng. Ban đầu có thể ở cùng database nhưng phải tách bảng/namespace, scope và quyền cập nhật.
+- Đo riêng mục tiêu UX và số thực nghiệm: time-to-first-text, time-to-first-audio, p50/p95, memory accuracy, abstention, persona fidelity, interruption success, unwanted proactive rate, RAM/VRAM.
+- Tham chiếu repo/paper cung cấp pattern hoặc benchmark; chỉ nhận dependency sau review license, local/privacy behavior, maintenance và khả năng thay thế.
+- Chưa có kết quả benchmark trên PC; mọi ngưỡng latency/quality cần chốt sau pilot, không ghi mục tiêu dự kiến thành thành tích đã đạt.
 
 ## 8. Ghi chú nghiên cứu bổ sung
 
