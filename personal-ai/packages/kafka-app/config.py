@@ -6,7 +6,7 @@ load_dotenv()
 # ==================== CẤU HÌNH CHUNG ====================
 
 # Đọc từ .env (nếu có), fallback về mặc định bên dưới
-MODEL_NAME = os.getenv("MODEL_NAME", "qwen2.5:14b")   # llama3.2:11b, phi4, gemma2:27b...
+MODEL_NAME = os.getenv("MODEL_NAME", "qwen3.5:9b-q4_K_M")
 TEMPERATURE = float(os.getenv("TEMPERATURE", "0.85"))
 MAX_HISTORY = int(os.getenv("MAX_HISTORY", "15"))     # Số lượt hội thoại tối đa giữ trong bộ nhớ
 
