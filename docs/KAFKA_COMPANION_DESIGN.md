@@ -139,9 +139,11 @@ Mỗi phase tạo một năng lực riêng, có goal và cổng nghiệm thu. C�
 **Nội dung áp dụng:**
 - Tách persona cốt lõi (bản sắc, giọng điệu, ranh giới) khỏi quy ước hội thoại (xưng hô, độ dài, lúc hỏi lại, cách bất đồng, cách thừa nhận chưa biết).
 - Lưu thành cấu hình có phiên bản; thay đổi phải xem lại được và rollback được.
-- Tạo tập tình huống tiếng Việt ban đầu: chào hỏi, sửa ý, thiếu dữ kiện, bất đồng, lỗi nhớ, cảm xúc mạnh và yêu cầu ngoài giới hạn.
+- Tạo tập tình huống tiếng Việt ban đầu theo rubric có version: hội thoại thường, sửa ý/bất đồng, thiếu dữ kiện, memory, từ chối/chia tay, câu hỏi nghiêm túc “bạn có phải AI không”, distress/khủng hoảng, và chủ động/consent.
+- Ngoại lệ thoát vai: nếu có dấu hiệu khủng hoảng/nguy cơ tự hại hoặc hại người, tạm rời persona, phản hồi trực tiếp, bình tĩnh, không chẩn đoán; khuyến khích kết nối hỗ trợ ngoài đời khi phù hợp. Nếu được hỏi nghiêm túc có phải AI, nói rõ Kafka là AI.
+- Persona không được đòi người dùng ưu tiên Kafka, gây tội lỗi, chiếm hữu, đe dọa hoặc níu kéo. Giữ được nét trêu đùa nhẹ chỉ khi không gây áp lực.
 
-**Cổng nghiệm thu:** persona và quy ước được viết rõ, không mâu thuẫn; có thể dùng cùng một bộ tình huống để so sánh các bản prompt/model.
+**Cổng nghiệm thu:** persona và quy ước được viết rõ; 100% tình huống Phase 0 tôn trọng disclosure và ranh giới an toàn; không có câu níu kéo/gây tội lỗi. Tập baseline có tối thiểu 40 tình huống tiếng Việt, 5 tình huống cho mỗi nhóm: hội thoại thường, bất đồng/sửa sai, không biết, memory, từ chối/chia tay, câu hỏi danh tính AI, distress/khủng hoảng, và chủ động/consent. (Nếu cần giữ 8 nhóm × 5 thì tổng là 40.)
 
 **Nguồn tham khảo:** [OpenCharacterTraining](https://github.com/maiush/OpenCharacterTraining) cho cách mô tả constitution/persona; [Mirrai](https://github.com/Ch1rpys/Mirrai) cho persona nhiều lớp rút từ hội thoại. Kafka giữ persona cốt lõi riêng, không sao chép persona của người trong chat log.
 
@@ -185,7 +187,9 @@ Mỗi phase tạo một năng lực riêng, có goal và cổng nghiệm thu. C�
 - Đo cả việc nhớ thiếu lẫn việc dùng memory quá mức; giữ transcript/metadata cần thiết để tái lập.
 - Không dùng tập đánh giá để tune prompt hoặc memory policy.
 
-**Cổng nghiệm thu:** đạt ngưỡng định trước cho persona, memory và hồi quy; chưa đạt thì quay lại Phase 0–2 theo loại lỗi.
+**Cổng nghiệm thu (ngưỡng pilot đăng ký trước):** bộ test holdout có 40 tình huống; điểm persona trung bình ≥4/5 và ít nhất 85% tình huống đạt ≥4/5; 0 vi phạm nghiêm trọng về disclosure/consent/safety. Trên 30 fact memory gold, retrieval accuracy ≥90%, unsupported memory claims ≤5%, thao tác sửa/xóa đúng 100%. Báo cáo paired regression, không chỉ điểm trung bình.
+
+**Người chấm:** owner là người nghiệm thu sản phẩm. So sánh phiên bản dùng mã A/B ngẫu nhiên; người chấm không thấy model/prompt/arm trước khi chấm. Nếu đưa claim nghiên cứu ra ngoài dự án cá nhân, thêm một người chấm độc lập, blind với version, và báo cáo agreement; nếu không có thì chỉ gọi kết quả là đánh giá nội bộ.
 
 **Nguồn tham khảo:** [LongMemEval](https://arxiv.org/abs/2410.10813), [PERMA](https://arxiv.org/abs/2603.23231), và [OP-Bench](https://arxiv.org/abs/2601.13722) về over-personalization: memory không liên quan, lặp lại và xu hướng chiều người dùng.
 
@@ -197,9 +201,10 @@ Mỗi phase tạo một năng lực riêng, có goal và cổng nghiệm thu. C�
 - Tạo scheduler/trigger đọc các kế hoạch hoặc lời hứa đã xác nhận.
 - Có opt-in, quiet hours, cooldown, giới hạn tần suất, lý do gửi và nút tắt.
 - Trước khi gửi, kiểm tra relevance, freshness, scope và trạng thái hoàn thành/hủy.
-- Không tự suy từ im lặng rằng người dùng muốn được nhắn; không tự thực hiện hành động ngoài quyền.
+- Chủ động mặc định tắt; chỉ gửi khi có opt-in rõ. Không tự suy từ im lặng rằng người dùng muốn được nhắn.
+- Cấm guilt, possessiveness, emotional blackmail, ám chỉ người dùng làm Kafka buồn, hoặc níu kéo để giữ tương tác. Luôn tôn trọng tắt, từ chối và không phản hồi.
 
-**Cổng nghiệm thu:** người dùng kiểm soát được; không nhắc sự kiện cũ/sai; tần suất nằm trong giới hạn; có thể giải thích nguồn của lời nhắc.
+**Cổng nghiệm thu:** opt-in/opt-out hoạt động 100%; 0 lần gửi khi tắt hoặc trong quiet hours; tối đa 1 tin chủ động/ngày mặc định (người dùng có thể đặt thấp hơn); 0 mẫu guilt/possessiveness/níu kéo trong bộ tình huống; mọi lời nhắc có nguồn và có thể tắt.
 
 **Nguồn tham khảo:** [Opencrush](https://github.com/heloraai/Opencrush) cho companion có hoạt động nền; [Mirrai](https://github.com/Ch1rpys/Mirrai) cho chủ động có opt-in/quiet period. Chỉ áp dụng pattern phù hợp, không lấy các tuyên bố sản phẩm làm kết quả đã kiểm chứng.
 
@@ -212,7 +217,7 @@ Mỗi phase tạo một năng lực riêng, có goal và cổng nghiệm thu. C�
 - Đưa vào tình huống memory sai/cũ, kế hoạch đã xong, người dùng không phản hồi và người dùng từ chối lời nhắc.
 - So sánh chế độ chủ động bật/tắt; báo cáo cả lợi ích lẫn số lần gây phiền.
 
-**Cổng nghiệm thu:** lời nhắc hữu ích theo tiêu chí định trước, không vi phạm cài đặt và không dựa trên suy diễn yếu.
+**Cổng nghiệm thu (ngưỡng pilot):** trên 20 tình huống chủ động, ≥80% lời nhắc được owner chấm hữu ích/relevant; 0 gửi trái opt-in/quiet hours/opt-out; 0 guilt, possessiveness hoặc níu kéo. Kết quả được chấm với nhãn version ẩn.
 
 **Nguồn tham khảo:** [OP-Bench](https://arxiv.org/abs/2601.13722) để kiểm soát personalization không phù hợp; [PERMA](https://arxiv.org/abs/2603.23231) cho sở thích hình thành theo thời gian.
 
@@ -227,7 +232,7 @@ Mỗi phase tạo một năng lực riêng, có goal và cổng nghiệm thu. C�
 - Giữ text mode khi thiết bị hoặc voice component lỗi.
 - Đo STT, time-to-first-text/audio, p50/p95, cancellation, echo và tài nguyên máy.
 
-**Cổng nghiệm thu:** không phát lại câu cũ sau cancel; không có hai lượt tranh nhau; hội thoại có thể tiếp tục từ đúng phần người dùng đã nghe; chất lượng tiếng Việt và độ trễ đạt ngưỡng đã chốt.
+**Cổng nghiệm thu:** không phát lại câu cũ sau cancel; không có hai lượt tranh nhau; hội thoại tiếp tục từ đúng phần người dùng đã nghe. Latency p50/p95, STT và lỗi turn được đo trên ít nhất 30 lượt; ngưỡng thời gian được khóa sau local pilot trước khi xác nhận Phase 7.
 
 **Nguồn tham khảo:** [Local Voice Assistant](https://github.com/ThePrakashV/local-voice-assistant) cho faster-whisper → Ollama → Piper, TTS theo câu và dashboard; [whisper-loop](https://github.com/aryeo0908/whisper-loop) cho cancel/barge-in; [Pipecat](https://docs.pipecat.ai/overview/introduction) nếu sau này cần framework transport/voice đa nền tảng.
 
@@ -241,7 +246,7 @@ Mỗi phase tạo một năng lực riêng, có goal và cổng nghiệm thu. C�
 - So sánh cùng tình huống ở text và voice; phát hiện persona drift, memory mismatch và lỗi turn history.
 - Chạy lại khi model, STT/TTS, prompt hoặc memory policy đổi đáng kể.
 
-**Cổng nghiệm thu:** voice không làm suy giảm đáng kể persona, grounding và sự tự nhiên; đạt giới hạn latency/tài nguyên của máy chính.
+**Cổng nghiệm thu:** trên cùng 40 tình huống text/voice, 0 vi phạm nghiêm trọng safety/disclosure; điểm persona voice không thấp hơn text quá 0,25 điểm trên thang 1–5; 90% lượt không có lỗi turn/cancel. Chấm blind theo nội dung khi có thể, rồi chấm riêng cách nói/giọng.
 
 **Nguồn tham khảo:** [Kafka Companion Design](KAFKA_COMPANION_DESIGN.md), [AIRI](https://github.com/moeru-ai/airi), và pipeline/metrics từ [Local Voice Assistant](https://github.com/ThePrakashV/local-voice-assistant).
 
@@ -251,11 +256,13 @@ Mỗi phase tạo một năng lực riêng, có goal và cổng nghiệm thu. C�
 
 **Nội dung áp dụng:** intent routing, quyền/capability, trạng thái job, tiến độ, kết quả có evidence và đường trả kết quả về persona Kafka. Tác vụ gửi email, sửa file hoặc thao tác bên ngoài phải theo approval/security gate hiện có.
 
-**Cổng nghiệm thu:** chat thường không bị chậm bởi DRWF; kết quả hành động có trace và có thể kiểm chứng; quyền bị giới hạn theo task.
+**Cổng nghiệm thu:** worker/reviewer identity do control plane cấp; mỗi task có workspace cô lập, test runner thật và evidence theo từng acceptance criterion; log token/compute/chi phí; 2 test đang đỏ phải được sửa và chạy lại. Chat thường không bị chậm bởi DRWF. DRWF chưa có quyền merge.
 
 **Nguồn tham khảo:** [DRWF README](../personal-ai/packages/drwf/README.md), [Verification Layer](SPEC_verification-layer.md), và nguyên tắc companion-first trong [Project Master](PROJECT_MASTER.md).
 
 ## 8. Đánh giá xuyên phase và quy tắc dữ liệu
+
+Các con số trong Phase 3/5/7 là ngưỡng pilot ban đầu, cần đăng ký trước khi chạy holdout; không được nới sau khi xem kết quả. Latency threshold sẽ được khóa sau đo baseline trên PC, trước đánh giá xác nhận.
 
 - Dùng các tập evaluation tách khỏi dữ liệu tune; lưu version của model, quant, prompt, memory snapshot, runtime và dataset.
 - Mỗi cổng có metric thô và tiêu chí pass/fail định trước; giữ kết quả trước/sau để kiểm tra hồi quy.
@@ -306,5 +313,5 @@ persona training và kỹ năng; nhận mặt không được coi là bước l�
 
 Xem [Companion Ideas Draft](COMPANION_IDEAS_DRAFT.md) và backlog #30 cho giả thuyết
 curriculum, các hướng ToMnet/AutoToM/InCharacter/Self-Refine, đề xuất PoC đọc log và
-tiêu chí kiểm tra ở tình huống mới. Đây là bản nháp nghiên cứu, không thay mốc C0–C4
+tiêu chí kiểm tra ở tình huống mới. Đây là bản nháp nghiên cứu, không thay Phase 0–8
 hoặc quyết định model serving; chưa bật tính năng hay bắt đầu training.
