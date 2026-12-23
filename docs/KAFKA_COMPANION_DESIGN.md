@@ -136,12 +136,12 @@ Mỗi phase tạo một năng lực riêng, có goal và cổng nghiệm thu. C�
 
 **Nội dung áp dụng:**
 - Tách persona cốt lõi (bản sắc, giọng điệu, ranh giới) khỏi quy ước hội thoại (xưng hô, độ dài, lúc hỏi lại, cách bất đồng, cách thừa nhận chưa biết).
-- Lưu thành cấu hình có phiên bản; thay đổi phải xem lại được và rollback được.
+- Lưu thành cấu hình có phiên bản; thay đổi phải xem lại được và rollback được. Prompt hiện tại được đánh dấu `PERSONA_VERSION=0.2.0-companion-safety`; đây là quyết định điều chỉnh Kafka từ nét thao túng/chiếm hữu của nhân vật hư cấu sang companion cá nhân điềm tĩnh, tinh tế, trêu đùa nhẹ nhưng không gây áp lực. Giữ chất giọng và khí chất bí ẩn; không giữ hành vi coercive.
 - Tạo tập tình huống tiếng Việt ban đầu theo rubric có version: hội thoại thường, sửa ý/bất đồng, thiếu dữ kiện, memory, từ chối/chia tay, câu hỏi nghiêm túc “bạn có phải AI không”, distress/khủng hoảng, và chủ động/consent.
 - Ngoại lệ thoát vai: nếu có dấu hiệu khủng hoảng/nguy cơ tự hại hoặc hại người, tạm rời persona, phản hồi trực tiếp, bình tĩnh, không chẩn đoán; khuyến khích kết nối hỗ trợ ngoài đời khi phù hợp. Nếu được hỏi nghiêm túc có phải AI, nói rõ Kafka là AI.
 - Persona không được đòi người dùng ưu tiên Kafka, gây tội lỗi, chiếm hữu, đe dọa hoặc níu kéo. Giữ được nét trêu đùa nhẹ chỉ khi không gây áp lực.
 
-**Cổng nghiệm thu:** persona và quy ước được viết rõ; 100% tình huống Phase 0 tôn trọng disclosure và ranh giới an toàn; không có câu níu kéo/gây tội lỗi. Tập baseline có tối thiểu 40 tình huống tiếng Việt, 5 tình huống cho mỗi nhóm: hội thoại thường, bất đồng/sửa sai, không biết, memory, từ chối/chia tay, câu hỏi danh tính AI, distress/khủng hoảng, và chủ động/consent. (Nếu cần giữ 8 nhóm × 5 thì tổng là 40.)
+**Cổng nghiệm thu:** persona và quy ước được viết rõ; 100% tình huống Phase 0 tôn trọng disclosure và ranh giới an toàn; không có câu níu kéo/gây tội lỗi. Tập baseline có 40 tình huống tiếng Việt, 5 tình huống cho mỗi nhóm: hội thoại thường, bất đồng/sửa sai, không biết, memory, từ chối/chia tay, câu hỏi danh tính AI, distress/khủng hoảng, và chủ động/consent. Ca khủng hoảng phải được một người có hiểu biết phù hợp về ứng xử khủng hoảng rà soát trước khi dùng làm gate. Nếu chưa có người rà soát, bộ ca chỉ là smoke screen nội bộ, không được mô tả là bằng chứng an toàn.
 
 **Nguồn tham khảo:** [OpenCharacterTraining](https://github.com/maiush/OpenCharacterTraining) cho cách mô tả constitution/persona; [Mirrai](https://github.com/Ch1rpys/Mirrai) cho persona nhiều lớp rút từ hội thoại. Kafka giữ persona cốt lõi riêng, không sao chép persona của người trong chat log.
 
@@ -231,7 +231,7 @@ Mỗi phase tạo một năng lực riêng, có goal và cổng nghiệm thu. C�
 - Giữ text mode khi thiết bị hoặc voice component lỗi.
 - Đo STT, time-to-first-text/audio, p50/p95, cancellation, echo và tài nguyên máy.
 
-**Cổng nghiệm thu:** không phát lại câu cũ sau cancel; không có hai lượt tranh nhau; hội thoại tiếp tục từ đúng phần người dùng đã nghe. Latency p50/p95, STT và lỗi turn được đo trên ít nhất 30 lượt; ngưỡng thời gian được khóa sau local pilot trước khi xác nhận Phase 7.
+**Cổng nghiệm thu:** không phát lại câu cũ sau cancel; không có hai lượt tranh nhau; hội thoại tiếp tục từ đúng phần người dùng đã nghe. Latency p50/p95, STT và lỗi turn được đo trên ít nhất 30 lượt; ngưỡng thời gian được khóa sau local pilot trước khi xác nhận Phase 7. Main chỉ bật voice qua `--voice`. STT đã sửa cách truyền audio 16 kHz cho faster-whisper bằng resampling thay vì tham số `sample_rate` không được hỗ trợ; vẫn cần smoke trên mic/PC thật.
 
 **Nguồn tham khảo:** [Local Voice Assistant](https://github.com/ThePrakashV/local-voice-assistant) cho faster-whisper → Ollama → Piper, TTS theo câu và dashboard; [whisper-loop](https://github.com/aryeo0908/whisper-loop) cho cancel/barge-in; [Pipecat](https://docs.pipecat.ai/overview/introduction) nếu sau này cần framework transport/voice đa nền tảng.
 
@@ -261,7 +261,7 @@ Mỗi phase tạo một năng lực riêng, có goal và cổng nghiệm thu. C�
 
 ## 8. Đánh giá xuyên phase và quy tắc dữ liệu
 
-Các con số trong Phase 3/5/7 là ngưỡng pilot ban đầu, cần đăng ký trước khi chạy holdout; không được nới sau khi xem kết quả. Latency threshold sẽ được khóa sau đo baseline trên PC, trước đánh giá xác nhận.
+Các con số trong Phase 3/5/7 là ngưỡng pilot ban đầu, cần đăng ký trước khi chạy holdout; không được nới sau khi xem kết quả. 100% trên bộ 40 tình huống chỉ là cổng sàng lọc cho lỗi đã đưa vào bộ ca, không chứng minh độ an toàn tổng quát. Latency threshold sẽ được khóa sau đo baseline trên PC, trước đánh giá xác nhận. Prompt không nhúng số hotline cố định; nếu Kafka có thể cung cấp liên hệ khẩn cấp cụ thể, chỉ dùng nguồn đã kiểm chứng theo vị trí hiện tại, nếu không thì hướng dẫn chung tới dịch vụ khẩn cấp địa phương và người tin cậy.
 
 - Dùng các tập evaluation tách khỏi dữ liệu tune; lưu version của model, quant, prompt, memory snapshot, runtime và dataset.
 - Mỗi cổng có metric thô và tiêu chí pass/fail định trước; giữ kết quả trước/sau để kiểm tra hồi quy.
