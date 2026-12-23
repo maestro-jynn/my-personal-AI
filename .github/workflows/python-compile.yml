@@ -1,0 +1,24 @@
+name: Python syntax
+
+on:
+  push:
+    paths:
+      - "personal-ai/packages/kafka-app/**/*.py"
+      - "personal-ai/scripts/**/*.py"
+      - ".github/workflows/python-compile.yml"
+  pull_request:
+    paths:
+      - "personal-ai/packages/kafka-app/**/*.py"
+      - "personal-ai/scripts/**/*.py"
+      - ".github/workflows/python-compile.yml"
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile Kafka and doctor sources
+        run: python -m compileall -q personal-ai/packages/kafka-app personal-ai/scripts
