@@ -12,6 +12,7 @@ import sys
 import os
 import queue
 import threading
+from math import gcd
 
 # Windows console mac dinh (cp1252) khong in duoc emoji/dau tieng Viet.
 # Ep stdout ve UTF-8 ngay tu dau de cac print ben duoi khong crash.
@@ -81,11 +82,13 @@ class KafkaSTT:
             raise ValueError("sample_rate must be positive")
         if sample_rate == 16000 or audio_np.size == 0:
             return audio_np.astype(np.float32, copy=False)
-        duration = audio_np.size / sample_rate
-        target_size = max(1, round(duration * 16000))
-        source_positions = np.arange(audio_np.size, dtype=np.float32)
-        target_positions = np.linspace(0, audio_np.size - 1, target_size, dtype=np.float32)
-        return np.interp(target_positions, source_positions, audio_np).astype(np.float32)
+        divisor = gcd(sample_rate, 16000)
+        from scipy.signal import resample_poly
+        return resample_poly(
+            audio_np.astype(np.float32, copy=False),
+            up=16000 // divisor,
+            down=sample_rate // divisor,
+        ).astype(np.float32, copy=False)
 
     def transcribe_bytes(self, audio: bytes, sample_rate: int) -> str:
         """Nhan dien tu buffer audio (int16 PCM), resample ve 16 kHz neu can."""
