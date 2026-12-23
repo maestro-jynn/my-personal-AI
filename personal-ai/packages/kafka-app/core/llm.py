@@ -33,7 +33,10 @@ class KafkaLLM:
             if metadata.get(key) is not None
         }
         if telemetry:
-            logger.info("ollama_response model=%s persona_version=%s metadata=%s",\n                        MODEL_NAME, PERSONA_VERSION, telemetry)
+            logger.info(
+                "ollama_response model=%s persona_version=%s metadata=%s",
+                MODEL_NAME, PERSONA_VERSION, telemetry,
+            )
 
         content = str(response.content)
         self.messages.append(AIMessage(content=content))
