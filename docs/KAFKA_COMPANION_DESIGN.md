@@ -264,7 +264,7 @@ Mỗi phase tạo một năng lực riêng, có goal và cổng nghiệm thu. C�
 - Tham chiếu repo/paper cung cấp pattern hoặc benchmark; chỉ nhận dependency sau review license, local/privacy behavior, maintenance và khả năng thay thế.
 - Chưa có kết quả benchmark trên PC; mọi ngưỡng latency/quality cần chốt sau pilot, không ghi mục tiêu dự kiến thành thành tích đã đạt.
 
-## 8. Ghi chú nghiên cứu bổ sung
+## 9. Ghi chú nghiên cứu bổ sung
 
 - Neuro recreation dùng 7800X3D/32GB và RTX4070 12GB với Llama3-8B; là ví dụ
   kiến trúc cùng quy mô, không phải benchmark Qwen9B trên5060Ti. STT gốc tiny.en
@@ -279,7 +279,7 @@ Mỗi phase tạo một năng lực riêng, có goal và cổng nghiệm thu. C�
   như voice actor. [Piper](https://github.com/OHF-Voice/piper1-gpl),
   [voice](https://huggingface.co/rhasspy/piper-voices/tree/main/vi/vi_VN/vais1000/medium).
 
-## 9. Liên kết thiết kế đã có
+## 10. Liên kết thiết kế đã có
 
 - [Backlog16: Neuro-style real-time](IDEA_BACKLOG.md)
 - [Backlog19: persona, memory trước LoRA](IDEA_BACKLOG.md)
@@ -288,9 +288,9 @@ Mỗi phase tạo một năng lực riêng, có goal và cổng nghiệm thu. C�
 - [DRWF/Verification, tích hợp sau](SPEC_verification-layer.md)
 
 Nghiên cứu này không cài model, không chạy mic/GPU và không đánh dấu milestone đã
-hoàn thành. Bước thực thi đầu tiên là C0 trên code kafka-app hiện có.
+hoàn thành. Bước phát triển đầu tiên là Phase 0: chốt persona và quy ước hội thoại trên code kafka-app hiện có.
 
-## 10. Nghiên cứu fine-tune persona bổ sung (2026-11-19)
+## 11. Nghiên cứu fine-tune persona bổ sung (2026-11-19)
 
 Có các pipeline thực sự train tính cách/nhập vai và chat riêng. Không kết luận dữ
 liệu cá nhân quá ít trước khi kiểm kê; cũng không suy việc chạy9BQ4vừa16GB thành
@@ -298,7 +298,7 @@ train9Bvừa16GB. Xem [Companion Training Research](COMPANION_TRAINING_RESEARCH.
 cho nguồn, giới hạn tài nguyên và cách chuẩn bị target phản hồi của Kafka.
 Đây là nhánh nghiên cứu, không đổi model serving đã chọn hoặc tự bắt đầu training.
 
-## 11. Bản nháp companion học dần và phân tích hành vi (2026-11-25)
+## 12. Bản nháp companion học dần và phân tích hành vi (2026-11-25)
 
 Ý tưởng bổ sung: nghiên cứu cách hướng dẫn Kafka theo giai đoạn và lớp phân tích
 đặc trưng/quy tắc hành vi từ các tương tác có bằng chứng. Tách nhận diện chủ, memory,
