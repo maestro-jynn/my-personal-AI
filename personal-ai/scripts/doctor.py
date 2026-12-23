@@ -16,11 +16,15 @@ Khong sua gi ca — chi bao cao. Exit code 0 = san sang, 1 = thieu dieu kien.
 from __future__ import annotations
 
 import importlib.util
+import json
 import os
 import shutil
 import subprocess
 import sys
 import urllib.request
+from dotenv import load_dotenv
+
+load_dotenv()
 
 OK = "[OK] "
 WARN = "[!] "
@@ -67,21 +71,25 @@ def main() -> int:
 
     host = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434")
     served = False
-    tags = ""
+    tags = {}
     try:
         with urllib.request.urlopen(f"{host}/api/tags", timeout=3) as r:
-            tags = r.read().decode("utf-8", "ignore")
+            tags = json.loads(r.read().decode("utf-8", "replace"))
             served = True
     except Exception:
         served = False
     check(served, f"Ollama dang serve tai {host}",
           f"Ollama chua chay tai {host} (chay 'ollama serve')", fatal=False)
 
-    # 4) Model da pull chua (doc MODEL_NAME tu .env neu co)
+    # 4) So khop exact model tag va ghi digest de tao baseline co the doi chieu.
     model = os.getenv("MODEL_NAME", "")
     if served and model:
-        check(model.split(":")[0] in tags, f"model '{model}' da co",
-              f"model '{model}' chua pull (chay 'ollama pull {model}')", fatal=False)
+        entries = tags.get("models", [])
+        found = next((item for item in entries if item.get("name") == model), None)
+        check(found is not None, f"model tag '{model}' da co",
+              f"model tag '{model}' chua pull (chay 'ollama pull {model}')", fatal=False)
+        if found is not None:
+            print(OK + f"model_digest={found.get('digest', 'unknown')}")
     elif served:
         print(WARN + "chua doc duoc MODEL_NAME tu .env de kiem tra")
         warnings += 1
