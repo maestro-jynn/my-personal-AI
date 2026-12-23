@@ -1,6 +1,6 @@
 # PROJECT MASTER — Kafka (Personal AI + DRWF)
 
-**Tài liệu tổng hợp / điểm vào duy nhất.** Cập nhật: 2026-11-25.
+**Tài liệu tổng hợp / điểm vào duy nhất.** Cập nhật: 2026-12-23.
 Đọc file này trước; các mục trỏ tới tài liệu chi tiết trong cùng thư mục `docs/`.
 
 ---
@@ -116,8 +116,9 @@ Danh sách P1–P11 bên dưới vẫn là roadmap kiến trúc đích, không p
 đầu companion slice.
 
 - **Model chính đã chọn:** Qwen3.5-9B, bản Q4; Ollama là serving baseline cần kiểm thử.
-- **Companion slice:** persona + text streaming → memory bền vững → voice theo lượt
-  nói + phát theo câu → ngắt lời/cancel; đo độ trễ và giữ vai bằng tiếng Việt.
+- **Companion phases:** persona/quy ước → memory → chat chữ ổn định → đánh giá →
+  chủ động có kiểm soát → đánh giá → voice → đánh giá → DRWF. Mỗi phase có goal,
+  nguồn tham khảo và cổng nghiệm thu trong `KAFKA_COMPANION_DESIGN.md`.
 - **DRWF Core:** harness độc lập, tích hợp sau qua giao diện yêu cầu/trạng thái/kết quả;
   không nằm trên đường phản hồi hội thoại thông thường.
 - **Tham chiếu Neuro-sama:** học persona và trải nghiệm voice real-time của backlog
@@ -160,9 +161,10 @@ Bản nháp nghiên cứu học dần và phân tích đặc trưng từ hành v
 - **ĐÃ CÓ:** khung DRWF/verification, monorepo, tài liệu kiến trúc và backlog mở rộng.
 - **ĐANG THIẾT KẾ:** Kafka backend-first architecture, hardware/node topology,
   security/access-control, UI runtime/skin factory và mobile companion.
-- **BƯỚC THỰC THI TIẾP (2026-11-19):** Kafka companion C0 bằng Qwen3.5-9B Q4,
-  sau đó memory và voice real-time theo `KAFKA_COMPANION_DESIGN.md`. DRWF Core là
-  harness tích hợp sau; roadmap backend/node vẫn giữ cho năng lực hành động.
+- **BƯỚC THỰC THI TIẾP (quy trình cập nhật 2026-12-23):** bắt đầu Phase 0 về
+  persona/quy ước, tiếp đến memory, chat chữ và các cổng đánh giá; voice được làm sau
+  khi companion bằng chữ và khả năng chủ động đã qua đánh giá. DRWF Core tích hợp sau.
+  Qwen3.5-9B Q4 vẫn là model serving dự kiến; chưa benchmark trên PC chính.
 
 
 ## 11. Chiến lược triển khai: Adopt → Adapt → Build
