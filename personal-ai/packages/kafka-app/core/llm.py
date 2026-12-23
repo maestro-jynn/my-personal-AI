@@ -3,7 +3,7 @@ from langchain_ollama import ChatOllama
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 
 from config import MODEL_NAME, TEMPERATURE, MAX_HISTORY
-from character.kafka import get_system_prompt
+from character.kafka import PERSONA_VERSION, get_system_prompt
 
 logger = logging.getLogger(__name__)
 
@@ -33,7 +33,7 @@ class KafkaLLM:
             if metadata.get(key) is not None
         }
         if telemetry:
-            logger.info("ollama_response model=%s metadata=%s", MODEL_NAME, telemetry)
+            logger.info("ollama_response model=%s persona_version=%s metadata=%s",\n                        MODEL_NAME, PERSONA_VERSION, telemetry)
 
         content = str(response.content)
         self.messages.append(AIMessage(content=content))
