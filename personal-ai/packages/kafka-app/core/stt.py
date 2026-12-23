@@ -74,15 +74,28 @@ class KafkaSTT:
             print(f"❌ Lỗi transcribe: {e}")
             return ""
 
+    @staticmethod
+    def _to_model_audio(audio_np, sample_rate: int):
+        """faster-whisper expects mono float audio at 16 kHz."""
+        if sample_rate <= 0:
+            raise ValueError("sample_rate must be positive")
+        if sample_rate == 16000 or audio_np.size == 0:
+            return audio_np.astype(np.float32, copy=False)
+        duration = audio_np.size / sample_rate
+        target_size = max(1, round(duration * 16000))
+        source_positions = np.arange(audio_np.size, dtype=np.float32)
+        target_positions = np.linspace(0, audio_np.size - 1, target_size, dtype=np.float32)
+        return np.interp(target_positions, source_positions, audio_np).astype(np.float32)
+
     def transcribe_bytes(self, audio: bytes, sample_rate: int) -> str:
-        """Nhan dien tu buffer audio (int16 PCM)."""
+        """Nhan dien tu buffer audio (int16 PCM), resample ve 16 kHz neu can."""
         if not self.is_ready:
             return ""
         try:
             audio_np = np.frombuffer(audio, dtype=np.int16).astype(np.float32) / 32768.0
+            audio_np = self._to_model_audio(audio_np, sample_rate)
             segments, _ = self.model.transcribe(
                 audio_np,
-                sample_rate=sample_rate,
                 language=config.STT_LANGUAGE,
                 vad_filter=config.STT_VAD,
             )
@@ -108,9 +121,9 @@ class KafkaSTT:
             )
             sd.wait()
             audio_np = audio.flatten().astype(np.float32) / 32768.0
+            audio_np = self._to_model_audio(audio_np, self.sample_rate)
             segments, _ = self.model.transcribe(
                 audio_np,
-                sample_rate=self.sample_rate,
                 language=config.STT_LANGUAGE,
                 vad_filter=config.STT_VAD,
             )
