@@ -4,6 +4,7 @@ import numpy as np
 import scipy.io.wavfile as wav
 from pathlib import Path
 import inspect
+import tempfile
 
 # Windows console mac dinh (cp1252) khong in duoc emoji/dau tieng Viet.
 # Ep stdout ve UTF-8 ngay tu dau de cac print ben duoi khong crash.
@@ -95,54 +96,36 @@ class KafkaTTS:
         self.is_ready = True
         print("✨ Hệ thống đã sẵn sàng!")
 
-    def _speak_piper(self, text: str) -> bool:
-        """Tạo và phát giọng Piper gốc. Tra ve True neu phat duoc."""
+    def _play_piper_audio(self, raw_audio: np.ndarray) -> bool:
+        """Phát audio Piper đã được tổng hợp, không tổng hợp lại."""
         try:
-            audio_chunks = [
-                np.array(c.audio_int16_array, dtype=np.int16)
-                for c in self.voice.synthesize(text)
-            ]
-            raw_audio = np.concatenate(audio_chunks)
-            sr = 22050
-            sd.play(raw_audio, samplerate=sr, device=config.AUDIO_DEVICE if config.AUDIO_DEVICE >= 0 else None)
+            sd.play(raw_audio, samplerate=22050,
+                    device=config.AUDIO_DEVICE if config.AUDIO_DEVICE >= 0 else None)
             sd.wait()
             return True
         except Exception as e:
             print(f"❌ Lỗi phát giọng Piper: {e}")
             return False
 
-    def _rvc_output(self, input_file: str) -> str | None:
-        """Chuyen giong bang RVC. Tra ve duong dan file dau ra, hoac None
-        neu that bai (se fallback ve giong Piper)."""
+    def _rvc_output(self, input_file: str, output_file: str) -> str | None:
+        """Chuyển giọng bằng RVC vào đường dẫn tạm của lượt hiện tại."""
         if not self.rvc_enabled or self.rvc_model is None:
             return None
         try:
-            output_file = "temp_out.wav"
-            # Lấy danh sách tham số mà hàm infer_file hỗ trợ
-            sig = inspect.signature(self.rvc_model.infer_file)
-            params = sig.parameters
-
+            params = inspect.signature(self.rvc_model.infer_file).parameters
             kwargs = {}
             if "input_path" in params:
                 kwargs["input_path"] = input_file
             if "output_path" in params:
                 kwargs["output_path"] = output_file
-
-            # Kiểm tra tên tham số cho cao độ (pitch)
             if "pitch" in params:
                 kwargs["pitch"] = 0
             elif "f0_up_key" in params:
                 kwargs["f0_up_key"] = 0
             elif "f0_upkey" in params:
                 kwargs["f0_upkey"] = 0
-
             self.rvc_model.infer_file(**kwargs)
-
-            # Mot so version tra ve audio array thay vi ghi file -> xu ly ca 2
-            if os.path.exists(output_file):
-                return output_file
-            print("⚠️ RVC không ghi ra file — dùng giọng Piper gốc")
-            return None
+            return output_file if os.path.exists(output_file) else None
         except Exception as e:
             print(f"⚠️ Lỗi RVC ({e}) — dùng giọng Piper gốc")
             return None
@@ -153,39 +136,37 @@ class KafkaTTS:
             return
         if not text or not text.strip():
             return
+
         try:
             print(f"🗣️ Kafka đang xử lý: '{text}'")
-
-            # 1. Tạo giọng gốc Piper (luôn cần)
+            # Tổng hợp đúng một lần; audio Piper gốc được giữ làm fallback.
             audio_chunks = [
-                np.array(c.audio_int16_array, dtype=np.int16)
-                for c in self.voice.synthesize(text)
+                np.array(chunk.audio_int16_array, dtype=np.int16)
+                for chunk in self.voice.synthesize(text)
             ]
+            if not audio_chunks:
+                return
             raw_audio = np.concatenate(audio_chunks)
-            input_file = "temp_in.wav"
-            wav.write(input_file, 22050, raw_audio)
 
-            # 2. Chuyển giọng RVC (nếu có); fallback về Piper nếu lỗi
-            output_file = self._rvc_output(input_file)
+            with tempfile.TemporaryDirectory(prefix="kafka_tts_") as temp_dir:
+                input_file = str(Path(temp_dir) / "input.wav")
+                output_file = str(Path(temp_dir) / "output.wav")
+                wav.write(input_file, 22050, raw_audio)
+                converted = self._rvc_output(input_file, output_file)
 
-            if output_file is not None and os.path.exists(output_file):
-                sr, rvc_audio = wav.read(output_file)
-                final_audio = rvc_audio.astype(np.float32) / 32768.0
-                print("🔊 Kafka đang nói...")
-                sd.play(final_audio, samplerate=sr,
-                        device=config.AUDIO_DEVICE if config.AUDIO_DEVICE >= 0 else None)
-                sd.wait()
-                print("✅ Hoàn tất.")
-            else:
-                # Fallback: phát trực tiếp giọng Piper gốc
-                self._speak_piper(text)
+                if converted and os.path.exists(converted):
+                    sr, rvc_audio = wav.read(converted)
+                    final_audio = (rvc_audio.astype(np.float32) / 32768.0
+                                   if rvc_audio.dtype == np.int16 else rvc_audio)
+                    print("🔊 Kafka đang nói...")
+                    sd.play(final_audio, samplerate=sr,
+                            device=config.AUDIO_DEVICE if config.AUDIO_DEVICE >= 0 else None)
+                    sd.wait()
+                    print("✅ Hoàn tất.")
+                else:
+                    self._play_piper_audio(raw_audio)
         except Exception as e:
             print(f"❌ Lỗi thực thi: {e}")
-            # Cố phát giọng Piper gốc như phương án cuối
-            try:
-                self._speak_piper(text)
-            except Exception:
-                pass
 
 
 if __name__ == "__main__":
