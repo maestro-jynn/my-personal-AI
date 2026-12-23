@@ -40,7 +40,7 @@ Máy companion dự kiến: Ryzen 7 7800X3D, RTX 5060 Ti 16GB, RAM 32GB. G5 RTX 
 
 ## Trạng thái và điểm chặn
 
-Đã chỉnh prompt safety, farewell, text-only default, setup profile, model tag trong config mẫu và TTS temp/synthesis. Chưa có bằng chứng chạy trên PC.
+Đã chỉnh prompt safety, farewell, text-only default, setup profile, model tag trong config mẫu và TTS temp/synthesis. Chưa có bằng chứng chạy trên PC. `llm.py` trên GitHub vẫn dùng `ChatOllama.invoke`; `think:false`, hủy stream và timeout first-token/idle chưa được hợp nhất.
 
 **Cổng local đang chặn nghiệm thu:** tạo Git baseline cục bộ và branch riêng; cài model đúng tag, ghi digest; chạy doctor; lấy NDJSON thô mặc định và với think:false; lưu transcript thật. Chỉ sau đó mới khóa cấu hình triển khai Phase 0–2. Không coi các thay đổi trên GitHub là baseline cục bộ của máy.
 
