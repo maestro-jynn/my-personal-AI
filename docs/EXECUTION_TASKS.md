@@ -5,10 +5,7 @@
 > Các task và thứ tự backend-first bên dưới là backlog/lộ trình trước quyết định này;
 > không dùng để chặn companion slice. Phần cứng hiện tại theo HARDWARE_PLAN.md.
 
-Ngày: 2026-09-26. Khung thiết kế đã xong (xem các file trong `docs/`). File này là
-danh sách task CÓ THỨ TỰ để thực thi khi lên máy chính. Làm tuần tự; mỗi task có
-tiêu chí "xong" (Definition of Done). Ràng buộc phần cứng: RTX 3050 4GB VRAM → dựa
-cloud cho model mạnh (xem `HARDWARE_PLAN.md`).
+Ngày gốc: 2026-09-26; cập nhật companion: 2026-12-23. Đây là backlog legacy cho DRWF/backend, không phải thứ tự phase companion. Phần cứng 4GB trong bản gốc đã lỗi thời; dùng máy chính hiện tại theo `HARDWARE_PLAN.md`.
 
 Trạng thái: [ ] chưa làm · [~] đang làm · [x] xong
 
@@ -16,10 +13,7 @@ Trạng thái: [ ] chưa làm · [~] đang làm · [x] xong
 
 ## Nhóm 0 — Nền (làm trước tiên)
 
-- [ ] **T0.1 — Dựng môi trường trên máy chính.** Copy `personal-ai/` sang máy chính,
-  chạy `scripts/setup.ps1`, điền `.env`, `ollama pull qwen3.5:9b-q4_K_M`, chạy `doctor.py`
-  đến khi xanh. *DoD:* `python packages/kafka-app/Main.py` chạy được; `pytest` trong
-  `packages/drwf` pass.
+- [ ] **T0.1 — Local baseline + Phase 0/2 smoke.** Trên PC đích, tạo Git baseline cục bộ và branch riêng; chạy `scripts/setup.ps1` (TextOnly), đặt `MODEL_NAME=qwen3.5:9b-q4_K_M`, tải model, ghi `ollama show --modelfile`/digest, chạy `doctor.py` xanh; lưu transcript thật từ `python packages/kafka-app/Main.py`. *DoD:* model chính xác và digest đã ghi, doctor xanh, ít nhất một transcript có prompt/model/runtime version. Đây là local gate; không được đánh dấu xong bằng thay đổi GitHub đơn thuần.
 - [ ] **T0.2 — Cân nhắc nâng RAM** (thêm 1 thanh, slot còn trống → 24–32GB). *DoD:*
   quyết định có nâng hay không, ghi vào HARDWARE_PLAN.
 
@@ -32,7 +26,9 @@ Trạng thái: [ ] chưa làm · [~] đang làm · [x] xong
   smoke test đã có (no-runner=blocked, verified-pass=merge, verified-fail=blocked) vẫn
   đúng với runner THẬT, không phải giả.
 
-## Nhóm 2 — LiteLLM (Phase 1 — quan trọng vì VRAM 4GB)
+## Nhóm 2 — LiteLLM (backlog DRWF cũ; không phải Phase 1 companion)
+
+Model routing này không còn được biện minh bằng giới hạn RTX 3050 4GB. Chỉ mở khi benchmark/role thực tế cho thấy cần routing.
 
 - [ ] **T2.1 — Dựng LiteLLM proxy** một endpoint OpenAI-compatible; khai model_list:
   local Ollama (qwen 3b) + cloud (Gemini free / OpenAI). *DoD:* gọi 1 base_url ra được
