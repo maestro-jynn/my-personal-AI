@@ -65,9 +65,7 @@ Chưa đáp ứng real-time:
 - Chưa có memory bền vững xuyên phiên; chat history không đồng nghĩa long-term memory.
 - Chưa có đo độ trễ end-to-end, echo handling hoặc đánh giá persona trên Qwen9B.
 
-Cấu hình cũ: personal-ai/.env.example vẫn qwen2.5:7b; kafka-app/.env.example và
-config.py vẫn qwen2.5:14b. Tài liệu này ghi lựa chọn mới; chưa tự đổi cấu hình hoặc
-xác nhận model đã tải. Mọi thay đổi runtime tiếp theo phải đồng bộ những entrypoint này.
+Model tag đã được đồng bộ thành `qwen3.5:9b-q4_K_M` trong config mặc định và hai file `.env.example`. Chưa tải/đọc digest trên PC nên tag này vẫn là candidate cấu hình, chưa phải baseline đã nghiệm thu. `Main.py` chạy text-only mặc định; voice chỉ nạp khi truyền `--voice`.
 
 ## 4. Ranh giới thành phần companion
 
@@ -168,12 +166,13 @@ Mỗi phase tạo một năng lực riêng, có goal và cổng nghiệm thu. C�
 
 **Nội dung áp dụng:**
 - Hoàn thiện conversation runtime, context assembly, giới hạn context và model adapter.
-- Phản hồi text streaming; tách nội dung được phép hiển thị khỏi reasoning nội bộ.
+- Phản hồi text streaming là mục tiêu; code hiện tại vẫn dùng `invoke` đồng bộ. Trước khi thêm parser/tách token, ghi và kiểm raw NDJSON của `/api/chat` cho mặc định và `think:false`, lưu phiên bản Ollama + model digest và xác nhận reasoning không lọt ra content.
+- Khi chuyển sang streaming, đặt riêng first-token timeout và idle-between-chunks timeout; không dùng một timeout chung thay cho cả hai. Hiện chưa bật hai timeout vì code chưa streaming.
 - Lưu history của lượt hiện tại chính xác; khi người dùng sửa ý, đưa phần sửa vào trạng thái hội thoại.
-- Dùng model/config đã chọn làm baseline; ghi revision, quant, backend và prompt version.
+- Dùng candidate `qwen3.5:9b-q4_K_M`; ghi model tag, digest, backend/Ollama version, quant, prompt version. Không nghiệm thu model chỉ dựa vào tên tag.
 - Chưa đưa DRWF vào đường chat thường ngày.
 
-**Cổng nghiệm thu:** nhiều lượt tiếng Việt không mất persona; phản hồi ngắn gọn đúng quy ước; model nói rõ khi không biết; memory được dùng khi có ích và không bị lạm dụng.
+**Cổng nghiệm thu:** đúng model digest đã đăng ký; doctor xanh; raw NDJSON mặc định và `think:false` được lưu/đọc trước khi viết bộ tách; tối thiểu một transcript chat thật; nhiều lượt tiếng Việt không mất persona; model nói rõ khi không biết. C0 là tên milestone cũ và không còn dùng; nghiệm thu chia theo Phase 0–8.
 
 **Nguồn tham khảo:** kiến trúc companion của [AIRI](https://github.com/moeru-ai/airi); đánh giá persona dài hạn qua [PERMA](https://arxiv.org/abs/2603.23231).
 
@@ -294,8 +293,7 @@ Các con số trong Phase 3/5/7 là ngưỡng pilot ban đầu, cần đăng ký
 - [Hardware hiện tại](HARDWARE_PLAN.md)
 - [DRWF/Verification, tích hợp sau](SPEC_verification-layer.md)
 
-Nghiên cứu này không cài model, không chạy mic/GPU và không đánh dấu milestone đã
-hoàn thành. Bước phát triển đầu tiên là Phase 0: chốt persona và quy ước hội thoại trên code kafka-app hiện có.
+Nghiên cứu này không cài model, không chạy mic/GPU và không đánh dấu phase đã hoàn thành. Bước đầu là hoàn tất local baseline/model/doctor/raw NDJSON, sau đó nghiệm thu Phase 0 bằng bộ tình huống và rubric.
 
 ## 11. Nghiên cứu fine-tune persona bổ sung (2026-11-19)
 
