@@ -1,6 +1,6 @@
 # Task thực thi — giai đoạn code trên máy chính (Personal AI: Kafka + DRWF)
 
-> **Ưu tiên mới 2026-11-19:** làm Kafka friend companion trước với Qwen3.5-9B Q4;
+> **Ưu tiên mới 2026-11-19:** làm Kafka friend companion trước với Qwen3.5-9B Q4 (`qwen3.5:9b-q4_K_M`);
 > DRWF Core tích hợp sau như harness. Xem [KAFKA_COMPANION_DESIGN.md](KAFKA_COMPANION_DESIGN.md).
 > Các task và thứ tự backend-first bên dưới là backlog/lộ trình trước quyết định này;
 > không dùng để chặn companion slice. Phần cứng hiện tại theo HARDWARE_PLAN.md.
@@ -17,7 +17,7 @@ Trạng thái: [ ] chưa làm · [~] đang làm · [x] xong
 ## Nhóm 0 — Nền (làm trước tiên)
 
 - [ ] **T0.1 — Dựng môi trường trên máy chính.** Copy `personal-ai/` sang máy chính,
-  chạy `scripts/setup.ps1`, điền `.env`, `ollama pull qwen2.5:3b`, chạy `doctor.py`
+  chạy `scripts/setup.ps1`, điền `.env`, `ollama pull qwen3.5:9b-q4_K_M`, chạy `doctor.py`
   đến khi xanh. *DoD:* `python packages/kafka-app/Main.py` chạy được; `pytest` trong
   `packages/drwf` pass.
 - [ ] **T0.2 — Cân nhắc nâng RAM** (thêm 1 thanh, slot còn trống → 24–32GB). *DoD:*
