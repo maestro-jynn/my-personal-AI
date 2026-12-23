@@ -27,9 +27,11 @@ Neuro làm tham chiếu.
 - Qwen hỗ trợ non-thinking bằng tham số API/template; không dùng /nothink như một
   công tắc chính thức của Qwen3.5. Chat companion ưu tiên trả lời trực tiếp, ngắn,
   stream nội dung trả lời; không đưa reasoning sang TTS.
-- Ollama có streaming và điều khiển thinking. Khi triển khai phải kiểm đúng model,
-  quant, phiên bản backend và giá trị /api/show hỗ trợ; không suy từ model khác.
-  [Thinking](https://docs.ollama.com/capabilities/thinking),
+- Ollama có streaming và điều khiển thinking. Tuy nhiên adapter hiện trên main vẫn là
+  `ChatOllama.invoke` và requirements-text ghim langchain-ollama `<0.3`; chưa có
+  cấu hình/đường gọi xác nhận `think:false`. Cần gộp adapter HTTP thẳng từ bản cục bộ
+  sau khi có file/commit nguồn, rồi kiểm NDJSON thô trước khi thêm parser. Không đưa
+  reasoning ra UI/TTS. [Thinking](https://docs.ollama.com/capabilities/thinking),
   [Chat API](https://docs.ollama.com/api/chat)
 - PC 7800X3D + RTX5060Ti16GB + RAM32GB là cấu hình có cơ sở để thử một model9B Q4
   cùng voice pipeline nhẹ. Đây là suy luận lập kế hoạch, chưa là số đo VRAM hay
