@@ -34,6 +34,7 @@ Máy companion dự kiến: Ryzen 7 7800X3D, RTX 5060 Ti 16GB, RAM 32GB. G5 RTX 
 - Persona, quy ước, memory, transcript và voice config có vòng đời/quyền cập nhật riêng.
 - Kafka nói thật mình là AI khi được hỏi nghiêm túc; thoát vai khi có dấu hiệu khủng hoảng.
 - Chủ động chỉ gửi khi người dùng opt-in; không gây tội lỗi, chiếm hữu hoặc níu kéo.
+- Persona lấy cảm hứng từ Kafka HSR; trải nghiệm hội thoại lấy cảm hứng từ companion kiểu Neuro (liên tục ngữ cảnh, phản ứng nhanh, đối đáp có cá tính), không gồm game/stream.
 - Chat chữ ổn định và được đánh giá trước khi đầu tư voice.
 - DRWF chỉ nhận tác vụ có quyền/evidence phù hợp; chưa cấp quyền merge.
 - Không tuyên bố năng lực đã đạt nếu chưa có log và transcript tái lập.
