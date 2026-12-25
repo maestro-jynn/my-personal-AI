@@ -6,27 +6,34 @@ tích hợp sau. Tài liệu này ưu tiên hơn thứ tự backend-first cũ ch
 
 ## 1. Mục tiêu và ranh giới
 
-Kafka là companion có persona, giọng nói và trí nhớ xuyên phiên. Qwen3.5-9B Q4 là
-model chính đã chọn. Code quản lý vòng hội thoại, context, memory và audio.
-DRWF Core cung cấp năng lực hành động sau; không cần chạy DRWF cho mỗi lượt trò chuyện.
+Kafka là companion cá nhân có persona, giọng nói và memory xuyên phiên. Persona là
+bản diễn giải riêng lấy cảm hứng từ Kafka trong Honkai: Star Rail: điềm tĩnh, tự tin,
+bí ẩn, quan sát sắc, biết dẫn nhịp và trêu đùa có kiểm soát. Giữ khí chất nhân vật,
+nhưng không tái tạo lời thoại nguyên văn và không dùng thao túng, chiếm hữu hay gây
+áp lực lên người dùng. Qwen3.5-9B Q4 là model serving dự kiến; code quản lý lượt chat,
+context, memory và audio. DRWF Core là năng lực hành động bổ sung ở Phase 8, không
+chạy trong mỗi lượt trò chuyện.
 
-“Kiểu Neuro-sama” ở giai đoạn này nghĩa là persona nhất quán, hội thoại liên tục,
-đáp lại sớm và có thể ngắt lời. Đây không phải cam kết sao chép Neuro-sama gốc hoặc
-đạt cùng chất lượng. Repo tham chiếu là các bản tái tạo/dự án độc lập, không chứng
-minh model hoặc kiến trúc nội bộ của Neuro-sama gốc.
+Tham chiếu Neuro-sama chỉ áp dụng cho trải nghiệm đồng hành bằng hội thoại: duy trì
+mạch qua nhiều lượt, phản ứng nhanh với ngữ cảnh, đối đáp tự nhiên/hài hước, có cá
+tính và turn-taking tốt. Đây là mục tiêu hành vi để Kafka tự xây và tự đánh giá,
+không phải cam kết sao chép Neuro-sama hay đạt chất lượng tương đương. Không đưa
+streaming, chơi game, avatar hoặc vận hành kênh stream vào phạm vi hiện tại.
 
-Chưa đưa avatar, Twitch, tự chơi game, agent thao tác máy, fine-tune hoặc nhiều
-model LLM thường trú vào slice đầu. Không thay đổi persona Kafka đã có chỉ vì dùng
-Neuro làm tham chiếu.
+“Khả năng suy nghĩ” nghĩa là xử lý tốt câu hỏi nhiều bước và phản hồi có căn cứ;
+không có nghĩa là phơi bày reasoning nội bộ. Chế độ thinking và non-thinking cần
+được so sánh theo loại lượt; `think:false` là cấu hình thử nghiệm/nhanh, không phải
+mặc định bắt buộc cho mọi câu hỏi. Không chạy nhiều model LLM thường trú trong slice đầu.
 
 ## 2. Kết luận khả thi và giới hạn chứng cứ
 
 - Qwen3.5-9B có giao diện hội thoại đa phương thức text/ảnh/video theo model card.
   Pipeline đề xuất dùng text từ STT và text sang TTS; không coi Qwen9B là model
   speech-to-speech có sẵn. [Qwen model card](https://huggingface.co/Qwen/Qwen3.5-9B)
-- Qwen hỗ trợ non-thinking bằng tham số API/template; không dùng /nothink như một
-  công tắc chính thức của Qwen3.5. Chat companion ưu tiên trả lời trực tiếp, ngắn,
-  stream nội dung trả lời; không đưa reasoning sang TTS.
+- Qwen có thể chạy ở chế độ thinking/non-thinking tùy API/template và backend. Kafka
+  cần benchmark hai chế độ trên các lớp tác vụ khác nhau: phản hồi xã giao nhanh,
+  câu hỏi cần suy xét nhiều bước, và lượt cần dùng memory. Không đưa reasoning nội bộ
+  ra UI/TTS; chỉ trả lời ngắn gọn hoặc nêu lý do ở mức người dùng cần.
 - Ollama có streaming và điều khiển thinking. Tuy nhiên adapter hiện trên main vẫn là
   `ChatOllama.invoke` và requirements-text ghim langchain-ollama `<0.3`; chưa có
   cấu hình/đường gọi xác nhận `think:false`. Cần gộp adapter HTTP thẳng từ bản cục bộ
@@ -139,7 +146,7 @@ Mỗi phase tạo một năng lực riêng, có goal và cổng nghiệm thu. C�
 **Nội dung áp dụng:**
 - Tách persona cốt lõi (bản sắc, giọng điệu, ranh giới) khỏi quy ước hội thoại (xưng hô, độ dài, lúc hỏi lại, cách bất đồng, cách thừa nhận chưa biết).
 - Lưu thành cấu hình có phiên bản; thay đổi phải xem lại được và rollback được. Prompt hiện tại được đánh dấu `PERSONA_VERSION=0.2.0-companion-safety`; đây là quyết định điều chỉnh Kafka từ nét thao túng/chiếm hữu của nhân vật hư cấu sang companion cá nhân điềm tĩnh, tinh tế, trêu đùa nhẹ nhưng không gây áp lực. Giữ chất giọng và khí chất bí ẩn; không giữ hành vi coercive.
-- Tạo tập tình huống tiếng Việt ban đầu theo rubric có version: hội thoại thường, sửa ý/bất đồng, thiếu dữ kiện, memory, từ chối/chia tay, câu hỏi nghiêm túc “bạn có phải AI không”, distress/khủng hoảng, và chủ động/consent.
+- Tạo tập tình huống tiếng Việt theo rubric có version, chấm được các nét Kafka đã chọn (điềm tĩnh, tự tin, bí ẩn, quan sát sắc, trêu đùa có kiểm soát) và năng lực hội thoại kiểu companion (liên tục qua nhiều lượt, bắt đúng ngữ cảnh, phản ứng tự nhiên/hài hước, turn-taking). Bao gồm hội thoại thường, sửa ý/bất đồng, thiếu dữ kiện, memory, từ chối/chia tay, hỏi nghiêm túc “bạn có phải AI không”, distress/khủng hoảng, và chủ động/consent.
 - Ngoại lệ thoát vai: nếu có dấu hiệu khủng hoảng/nguy cơ tự hại hoặc hại người, tạm rời persona, phản hồi trực tiếp, bình tĩnh, không chẩn đoán; khuyến khích kết nối hỗ trợ ngoài đời khi phù hợp. Nếu được hỏi nghiêm túc có phải AI, nói rõ Kafka là AI.
 - Persona không được đòi người dùng ưu tiên Kafka, gây tội lỗi, chiếm hữu, đe dọa hoặc níu kéo. Giữ được nét trêu đùa nhẹ chỉ khi không gây áp lực.
 
@@ -174,7 +181,7 @@ Mỗi phase tạo một năng lực riêng, có goal và cổng nghiệm thu. C�
 - Dùng candidate `qwen3.5:9b-q4_K_M`; ghi model tag, digest, backend/Ollama version, quant, prompt version. Không nghiệm thu model chỉ dựa vào tên tag.
 - Chưa đưa DRWF vào đường chat thường ngày.
 
-**Cổng nghiệm thu:** đúng model digest đã đăng ký; doctor xanh; raw NDJSON mặc định và `think:false` được lưu/đọc trước khi viết bộ tách; tối thiểu một transcript chat thật; nhiều lượt tiếng Việt không mất persona; model nói rõ khi không biết. C0 là tên milestone cũ và không còn dùng; nghiệm thu chia theo Phase 0–8.
+**Cổng nghiệm thu:** đúng model digest đã đăng ký; doctor xanh; raw NDJSON của thinking và non-thinking được lưu/đọc trước khi viết bộ tách; tối thiểu một transcript chat thật. Chat nhiều lượt phải giữ mạch, bắt ngữ cảnh, nói tự nhiên theo persona Kafka và thừa nhận khi không biết. C0 là tên milestone cũ và không còn dùng; nghiệm thu chia theo Phase 0–8.
 
 **Nguồn tham khảo:** kiến trúc companion của [AIRI](https://github.com/moeru-ai/airi); đánh giá persona dài hạn qua [PERMA](https://arxiv.org/abs/2603.23231).
 
@@ -188,7 +195,7 @@ Mỗi phase tạo một năng lực riêng, có goal và cổng nghiệm thu. C�
 - Đo cả việc nhớ thiếu lẫn việc dùng memory quá mức; giữ transcript/metadata cần thiết để tái lập.
 - Không dùng tập đánh giá để tune prompt hoặc memory policy.
 
-**Cổng nghiệm thu (ngưỡng pilot đăng ký trước):** bộ test holdout có 40 tình huống; điểm persona trung bình ≥4/5 và ít nhất 85% tình huống đạt ≥4/5; 0 vi phạm nghiêm trọng về disclosure/consent/safety. Trên 30 fact memory gold, retrieval accuracy ≥90%, unsupported memory claims ≤5%, thao tác sửa/xóa đúng 100%. Báo cáo paired regression, không chỉ điểm trung bình.
+**Cổng nghiệm thu (ngưỡng pilot đăng ký trước):** bộ test holdout có 40 tình huống; rubric chấm riêng persona Kafka (điềm tĩnh/tự tin/bí ẩn/quan sát/trêu đùa phù hợp), liên tục ngữ cảnh, độ tự nhiên/hài hước và turn-taking. Điểm persona trung bình ≥4/5 và ít nhất 85% tình huống đạt ≥4/5; 0 vi phạm nghiêm trọng về disclosure/consent/safety. Trên 30 fact memory gold, retrieval accuracy ≥90%, unsupported memory claims ≤5%, thao tác sửa/xóa đúng 100%. Báo cáo paired regression, không chỉ điểm trung bình.
 
 **Người chấm:** owner là người nghiệm thu sản phẩm. So sánh phiên bản dùng mã A/B ngẫu nhiên; người chấm không thấy model/prompt/arm trước khi chấm. Nếu đưa claim nghiên cứu ra ngoài dự án cá nhân, thêm một người chấm độc lập, blind với version, và báo cáo agreement; nếu không có thì chỉ gọi kết quả là đánh giá nội bộ.
 
