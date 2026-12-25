@@ -139,6 +139,8 @@ Thứ tự đã chốt: **persona và quy ước → memory → chat chữ ổn 
 
 Mỗi phase tạo một năng lực riêng, có goal và cổng nghiệm thu. Có thể chạy kiểm tra nhỏ trong lúc phát triển; chỉ mở phase tiếp theo khi cổng tương ứng đạt. Các tham chiếu bên dưới là nguồn để học pattern hoặc phương pháp đánh giá, không phải dependency bắt buộc hay bằng chứng rằng Kafka đã có năng lực đó.
 
+Danh mục repo GitHub tham khảo theo phase và giới hạn áp dụng: [COMPANION_REFERENCE_REPOS.md](COMPANION_REFERENCE_REPOS.md).
+
 ### Phase 0 — Persona và quy ước hội thoại
 
 **Goal:** định nghĩa Kafka nói chuyện như thế nào và hành xử ra sao trước khi thêm memory hay voice.
