@@ -48,6 +48,7 @@ Máy companion dự kiến: Ryzen 7 7800X3D, RTX 5060 Ti 16GB, RAM 32GB. G5 RTX 
 ## Tài liệu
 
 - [Kafka Companion Design — Phase 0–8](KAFKA_COMPANION_DESIGN.md)
+- [GitHub companion reference catalog](COMPANION_REFERENCE_REPOS.md)
 - [Tầm nhìn dài hạn P1–P11 — frozen](LONG_TERM_VISION_FROZEN.md)
 - [Task thực thi trên máy chính](EXECUTION_TASKS.md)
 - [Hardware plan](HARDWARE_PLAN.md)
